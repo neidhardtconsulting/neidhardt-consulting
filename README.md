@@ -48,11 +48,23 @@ Was bewusst nicht dasteht: Behauptungen über Handarbeit. Diese Seite ist mit KI
 Sätze wie "von Hand gesetzt" wären gelogen. Es gibt auch keine Gedankenstriche, keine Floskeln
 und kein wiederholtes Muster aus kurzem Satz plus Verneinung.
 
+## Das Portraitfoto
+
+Liegt als `assets/felix.jpg`. Zum Austauschen gibt es eine Ebene höher
+`foto-einbauen.py`: es nimmt das zuletzt gespeicherte Bild aus Downloads,
+schneidet unten einen Streifen ab, bringt es auf Hochformat und legt es an der
+richtigen Stelle ab.
+
+    python3 ../foto-einbauen.py
+    python3 ../foto-einbauen.py /Pfad/zum/bild.jpg
+
+Im Markup gibt es dafür keinen Handgriff: erscheint die Datei, blendet sich das
+Foto ein und der Platzhalter verschwindet. Fehlt sie, bleibt der Platzhalter.
+
 ## Offene Punkte
 
 Diese Stellen sind im Code mit `PLATZHALTER` markiert und müssen noch gefüllt werden:
 
-- `assets/felix.jpg`, das Portraitfoto. Danach den Block `<div class="ph">` in `index.html` löschen.
 - Der Kalenderlink für den Button `Termin buchen` (`id="bookbtn"` in `index.html`,
   und derselbe Link im Menü oben und im statischen Hero).
 - Die Telefonnummer, im Abschnitt `.direct` und im Impressum.

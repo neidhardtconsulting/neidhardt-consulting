@@ -360,7 +360,9 @@ section[id]{scroll-margin-top:90px}
   position:relative;aspect-ratio:4/5;background:var(--panel);
   border:1px solid var(--line);overflow:hidden;
 }
-.portrait-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:saturate(.88) contrast(1.03);opacity:0;transition:opacity .9s var(--ease)}
+.portrait-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:saturate(.82) contrast(1.05) brightness(.96);opacity:0;transition:opacity .9s var(--ease)}
+/* leichter kuehler Schleier, damit das Foto zur Farbwelt der Seite gehoert */
+.portrait-frame.has-photo::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--canvas);mix-blend-mode:soft-light;opacity:.34}
 .portrait-frame.has-photo img{opacity:1}
 .portrait-frame.has-photo .ph{display:none}
 .portrait-cap{margin-top:14px;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.17em;text-transform:uppercase;color:var(--text-secondary)}
