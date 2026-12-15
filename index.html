@@ -215,7 +215,7 @@ html.scrub .static-layer{display:none}
 .band-line{
   font-family:var(--f-display);font-weight:800;
   font-size:clamp(2.1rem,5.1vw,4.1rem);line-height:1.04;letter-spacing:-.028em;
-}
+;text-wrap:balance}
 
 /* settle band sits centred, where the camera comes to rest */
 .band.settle{
@@ -360,9 +360,7 @@ section[id]{scroll-margin-top:90px}
   position:relative;aspect-ratio:4/5;background:var(--panel);
   border:1px solid var(--line);overflow:hidden;
 }
-.portrait-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:saturate(.82) contrast(1.05) brightness(.96);opacity:0;transition:opacity .9s var(--ease)}
-/* leichter kuehler Schleier, damit das Foto zur Farbwelt der Seite gehoert */
-.portrait-frame.has-photo::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--canvas);mix-blend-mode:soft-light;opacity:.34}
+.portrait-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;opacity:0;transition:opacity .9s var(--ease)}
 .portrait-frame.has-photo img{opacity:1}
 .portrait-frame.has-photo .ph{display:none}
 .portrait-cap{margin-top:14px;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.17em;text-transform:uppercase;color:var(--text-secondary)}
@@ -580,15 +578,15 @@ html.rm .cue{display:none}
       <div class="hero-inner">
         <div class="band" data-range="0,0.17" data-entrance="scatter" data-seed="11" data-first="1">
           <p class="kicker">Neidhardt Consulting</p>
-          <p class="band-line" data-split="char">Eine Website, die Anfragen bringt.</p>
+          <p class="band-line" data-split="char">Software, die es von der Stange nicht gibt.</p>
         </div>
 
         <div class="band" data-range="0.20,0.37" data-entrance="grid" data-seed="23" data-spread="0.46">
-          <p class="band-line" data-split="char">Ein Ablauf, der ohne Sie funktioniert.</p>
+          <p class="band-line" data-split="char">Eine Website, die Anfragen bringt.</p>
         </div>
 
         <div class="band" data-range="0.40,0.57" data-entrance="punch" data-seed="37">
-          <p class="band-line" data-split="word" data-em="nicht">Software, die es von der Stange nicht gibt.</p>
+          <p class="band-line" data-split="word" data-em="Sie">Ein Ablauf, der ohne Sie funktioniert.</p>
         </div>
 
         <div class="band" data-range="0.60,0.77" data-entrance="blur" data-seed="41">
