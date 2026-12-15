@@ -400,6 +400,7 @@ section[id]{scroll-margin-top:90px}
 }
 .card h3{font-size:clamp(1.5rem,2.5vw,2.1rem);margin-bottom:16px}
 .card p{color:var(--text-secondary)}
+.card p + p{margin-top:14px}
 .card ul{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:13px}
 .card li{position:relative;padding-left:26px;color:var(--text-secondary);font-size:1.05rem;line-height:1.54}
 .card li::before{
@@ -547,7 +548,6 @@ html.rm .cue{display:none}
   </a>
   <div class="nav-links">
     <a href="#leistungen">Leistungen</a>
-    <a href="#beispiele">Beispiele</a>
     <a href="#ablauf">Ablauf</a>
     <a href="#fragen">Fragen</a>
     <a class="btn" href="#termin">Erstgespräch sichern</a>
@@ -568,7 +568,7 @@ html.rm .cue{display:none}
         <p class="sub">Websites und individuelle Software, zugeschnitten auf Ihre Abläufe und Ihre bestehenden Systeme. Fester Preis, festes Datum.</p>
         <div class="cta-row">
           <a class="btn" href="#termin">Erstgespräch sichern</a>
-          <a class="btn btn-ghost" href="#beispiele">Beispiele ansehen</a>
+          <a class="btn btn-ghost" href="#leistungen">Was wir machen</a>
         </div>
       </div>
     </div>
@@ -602,7 +602,7 @@ html.rm .cue{display:none}
           <p class="sub">Websites und individuelle Software, zugeschnitten auf Ihre Abläufe und Ihre bestehenden Systeme.</p>
           <div class="cta-row">
             <a class="btn" href="#termin" tabindex="-1">Erstgespräch sichern</a>
-            <a class="btn btn-ghost" href="#beispiele" tabindex="-1">Beispiele ansehen</a>
+            <a class="btn btn-ghost" href="#leistungen" tabindex="-1">Was wir machen</a>
           </div>
         </div>
       </div>
@@ -653,7 +653,7 @@ html.rm .cue{display:none}
       <div class="sec-head">
         <h2 class="rv">Was wir bauen.</h2>
       </div>
-      <p class="lede rv">Von einem einzelnen Webauftritt bis zu einem System, das in Ihre täglichen Abläufe eingreift. Welcher Umfang für Sie sinnvoll ist, klären wir vor dem Angebot und nicht danach.</p>
+      <p class="lede rv">Der Schwerpunkt liegt auf Websites. Welcher Umfang für Sie sinnvoll ist, klären wir vor dem Angebot und nicht danach.</p>
       <div class="fields stag">
         <article class="card lead">
           <span class="glowline" aria-hidden="true"></span>
@@ -661,9 +661,8 @@ html.rm .cue{display:none}
           <h3>Websites</h3>
           <p>Schnell, klar strukturiert, auf jedem Gerät verlässlich. Entwickelt mit einem Ziel: dass aus Besuchern Anfragen werden.</p>
           <ul>
-            <li>Für Suchmaschinen und KI-Antworten strukturiert, nicht nachträglich ergänzt</li>
             <li>Texte in der Sprache Ihrer Kunden, nicht in Branchenjargon</li>
-            <li>Auf Tempo und Verfügbarkeit ausgelegt, auch bei vielen Zugriffen</li>
+            <li>Für Suchmaschinen und KI-Antworten strukturiert aufgebaut</li>
             <li>Auf Wunsch laufende Betreuung nach dem Start</li>
           </ul>
         </article>
@@ -671,12 +670,8 @@ html.rm .cue{display:none}
           <span class="glowline" aria-hidden="true"></span>
           <span class="num">02</span>
           <h3>Individuelle Software</h3>
-          <p>Anwendungen und automatisierte Abläufe, zugeschnitten auf Ihr Unternehmen. Wir setzen auf dem auf, was bei Ihnen bereits im Einsatz ist, statt ein Standardprodukt darüberzulegen. Das kann ein einzelner Ablauf sein oder die Verbindung mehrerer Systeme.</p>
-          <ul>
-            <li>Entwickelt entlang Ihrer Abläufe, nicht entlang eines Produkts</li>
-            <li>Anbindung an Ihre bestehenden Systeme</li>
-            <li>Umfang und Abgrenzung stehen vor Projektbeginn fest</li>
-          </ul>
+          <p>Nicht jedes Problem löst eine Website. Manches lässt sich besser als eigene Anwendung oder als automatisierter Ablauf lösen, zugeschnitten auf Ihr Unternehmen.</p>
+          <p>Ob das in Ihrem Fall sinnvoll und machbar ist, klären wir im Erstgespräch. Was wir nicht umsetzen können, sagen wir Ihnen.</p>
         </article>
       </div>
     </div>
@@ -742,25 +737,6 @@ html.rm .cue{display:none}
           <p><strong>Das kann kein Anbieter garantieren.</strong> Wer es am Telefon dennoch tut, verkauft Ihnen eine Zusage, die er nicht halten kann. Wir benennen, was realistisch erreichbar ist, und legen die Zahlen anschließend offen.</p>
         </article>
       </div>
-    </div>
-  </section>
-
-  <!-- ---------- 05 BEISPIELE ---------- -->
-  <section class="sec" id="beispiele">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="rv">Beispiele für den Einsatz.</h2>
-      </div>
-      <p class="lede rv">Keines dieser Beispiele ist ein Standardprodukt. Jede Umsetzung entsteht für das Unternehmen, das sie einsetzt.</p>
-      <ul class="exlist stag">
-        <li><strong>Terminvergabe online</strong>Kunden buchen selbst, rund um die Uhr, ohne Anruf und ohne Rückfrage bei Ihnen.</li>
-        <li><strong>Bewertungen systematisch gewinnen</strong>Ein kurzer Weg vom Kontakt zur Bewertung, über einen Link nach dem Termin oder einen QR-Code vor Ort.</li>
-        <li><strong>Vorqualifizierte Anfragen</strong>Ein Formular, das die entscheidenden Angaben erhebt, bevor eine Anfrage bei Ihnen eingeht.</li>
-        <li><strong>Weniger Terminausfälle</strong>Automatische Erinnerungen per E-Mail oder SMS, ausgelöst aus Ihrem Kalender.</li>
-        <li><strong>Sichtbarkeit bei Google und KI-Antworten</strong>Inhalte und Struktur so aufgebaut, dass Suchmaschinen und KI-Systeme sie verlässlich auswerten.</li>
-        <li><strong>Wiederkehrende Arbeit automatisieren</strong>Ein Programm übernimmt einen regelmäßigen manuellen Ablauf und greift dabei auf Ihre bestehenden Systeme zu.</li>
-      </ul>
-      <p class="ex-foot rv">Ihr Anwendungsfall steht nicht dabei? Schildern Sie ihn im <a href="#termin">Erstgespräch</a>. Lässt er sich nicht sinnvoll umsetzen, erfahren Sie das von uns.</p>
     </div>
   </section>
 
