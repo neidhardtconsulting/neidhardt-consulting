@@ -55,6 +55,13 @@ Liegt als `assets/felix.jpg`. Zum Austauschen gibt es eine Ebene höher
 schneidet unten einen Streifen ab, bringt es auf Hochformat und legt es an der
 richtigen Stelle ab.
 
+Hat das Foto einen glatten Studiohintergrund, tauscht das Programm ihn gegen
+einen hellen, kühlen Grund. Die Seite ist dunkel, das Foto soll sich davon
+absetzen statt damit zu verschwimmen. Ein Lichtkreis hinter dem Kopf ist
+bewusst nicht drin: der zeichnet die Silhouette nach und lässt das Foto
+schlecht ausgeschnitten aussehen. Erkennt das Programm keinen glatten
+Hintergrund, bleibt das Bild unverändert.
+
     python3 ../foto-einbauen.py
     python3 ../foto-einbauen.py /Pfad/zum/bild.jpg
 
