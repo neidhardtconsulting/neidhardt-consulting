@@ -39,6 +39,15 @@ auch, dort greifen aber manche Browser-Regeln anders.
 Push auf `main`, Vercel baut und veröffentlicht automatisch. Es gibt nichts zu bauen:
 Vercel liefert die Dateien direkt aus.
 
+## Sprache
+
+Alle Texte sprechen in der Wir-Form. Im Impressum steht trotzdem der volle Name, das verlangt
+das Gesetz. Die drei "ich" im Fragen-Teil sind die Fragen aus Kundensicht und bleiben so.
+
+Was bewusst nicht dasteht: Behauptungen über Handarbeit. Diese Seite ist mit KI gebaut, und
+Sätze wie "von Hand gesetzt" wären gelogen. Es gibt auch keine Gedankenstriche, keine Floskeln
+und kein wiederholtes Muster aus kurzem Satz plus Verneinung.
+
 ## Offene Punkte
 
 Diese Stellen sind im Code mit `PLATZHALTER` markiert und müssen noch gefüllt werden:
@@ -49,18 +58,41 @@ Diese Stellen sind im Code mit `PLATZHALTER` markiert und müssen noch gefüllt 
 - Die Telefonnummer, im Abschnitt `.direct` und im Impressum.
 - Impressum: Anschrift, Rechtsform, Umsatzsteuer-Angabe.
 - Datenschutz: Anschrift, Datum, und der Abschnitt zur Terminbuchung, sobald der Kalender steht.
-- `og:image`: `assets/og.jpg` anlegen, 1200 x 630, und die absolute URL eintragen. Die Stelle ist
-  mit `<!-- DEPLOY STEP -->` markiert.
+- Die absolute URL für `og:image` und `og:url` nach dem ersten Deploy eintragen. Die Stelle ist
+  mit `<!-- DEPLOY STEP -->` markiert. Das Bild selbst liegt schon als `assets/og.jpg`.
 - Die eigene Domain in `canonical`, `og:url`, `robots.txt` und `sitemap.xml`, falls sie von
   `neidhardt-consulting.com` abweicht.
 
+## Die Vorschaukarte
+
+`assets/og.jpg` wird nicht von Hand gezeichnet, sondern aus der laufenden Szene erzeugt: die
+Seite malt den Hero in einen zweiten Canvas, legt Schrift darüber und schickt das Ergebnis an
+den Vorschau-Server, der es als Datei ablegt. Dafür gibt es im Entwicklungsserver die Route
+`POST /__save`. Wenn sich der Hero ändert, sollte die Karte neu erzeugt werden.
+
 ## Geprüft
 
-- Textsperre: keine Gedankenstriche, keine Floskelwörter.
-- Flick-Test: jedes Textband hält bei normalem Scrollen 5 bis 11 Schritte volle Sichtbarkeit,
-  bei aggressivem Scrollen wird keines übersprungen.
-- Lesbarkeit: schlechtester Bildpunkt unter jedem Text, Kontrast 8,9 bis 15,2 zu 1 am Rechner
-  und 5,2 bis 8,9 zu 1 auf dem Handy. Die Grenze liegt bei 3,5 zu 1.
-- Kein seitlicher Überlauf bei 375, 768, 1280 und 1440 Pixeln Breite.
-- Keine Fehler in der Browser-Konsole.
-- Alle 27 Einblendungen laufen, alle Staffel-Verzögerungen werden korrekt zurückgenommen.
+Stand der letzten Messung:
+
+- Textsperre: null Gedankenstriche, null Floskelwörter, kein "nicht nur X, sondern Y".
+- Flick-Test: bei Schritten von 120 Pixeln steht jedes der fünf Bänder 7 bis 11 Schritte lang
+  voll sichtbar da. Bei hastigen Sprüngen von 360 Pixeln wird keines übersprungen.
+- Lesbarkeit, schlechtester Bildpunkt unter jedem Text: am Rechner 11,1 bis 15,2 zu 1,
+  auf dem Handy 5,8 bis 9,0 zu 1. Die Grenze liegt bei 3,5 zu 1, für Kleintext bei 4,5.
+- Kein seitlicher Überlauf bei 375 und 1440 Pixeln Breite, auch nicht beim Durchscrollen.
+- Keine toten Sprungmarken.
+- Alle 34 Einblendungen laufen, keine Staffel-Verzögerung bleibt hängen.
+- Keine Fehler in der Browser-Konsole außer dem 404 für das noch fehlende `assets/felix.jpg`.
+  Den fängt die Seite ab, der Platzhalter bleibt stehen.
+
+Nicht geprüft: das Umschalten auf "Bewegung reduzieren" im laufenden Betrieb. Der Browser hier
+kann diese Einstellung nicht simulieren.
+
+## Messen im Browser
+
+Zwei Fallen, die beim Nachmessen zweimal zu falschen Schlüssen geführt haben:
+
+- Die Szene wird weich nachgeführt. Nach einem Sprung im Scrollen braucht sie rund 40 Bilder,
+  bis sie steht. Wer nach zwei Bildern misst, misst den alten Zustand.
+- Ein Stichprobenraster über den Canvas übersieht die ein Pixel dünnen Linien. Wenn eine Messung
+  behauptet, die Szene sei leer, erst einen Screenshot ansehen.

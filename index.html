@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Neidhardt Consulting | Websites und digitale Systeme</title>
-<meta name="description" content="Felix Neidhardt baut Websites und individuelle digitale Systeme für Praxen und kleine Unternehmen. Fester Preis, festes Datum, alle Zugänge gehören Ihnen.">
+<title>Neidhardt Consulting | Websites, Apps und digitale Werkzeuge</title>
+<meta name="description" content="Wir bauen Websites, Apps und digitale Werkzeuge für Praxen, Restaurants und kleine Betriebe. Fester Preis, festes Datum, alle Zugänge gehören Ihnen.">
 <meta name="theme-color" content="#0B1620">
 <meta name="author" content="Felix Neidhardt">
 <meta name="robots" content="index, follow">
@@ -14,8 +14,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Neidhardt Consulting">
-<meta property="og:title" content="Neidhardt Consulting | Websites und digitale Systeme">
-<meta property="og:description" content="Sie wollten sehen, was ich baue. Diese Seite ist die Arbeitsprobe.">
+<meta property="og:title" content="Neidhardt Consulting | Websites, Apps und digitale Werkzeuge">
+<meta property="og:description" content="Wir bauen, was bei Ihnen fehlt. Websites, Apps und digitale Werkzeuge für Praxen, Restaurants und kleine Betriebe.">
 <meta property="og:url" content="https://neidhardt-consulting.com/">
 <meta property="og:image" content="https://neidhardt-consulting.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "name": "Neidhardt Consulting",
-  "description": "Websites und individuelle digitale Systeme für Praxen und kleine Unternehmen.",
+  "description": "Websites, Apps und digitale Werkzeuge für Praxen, Restaurants und kleine Betriebe.",
   "url": "https://neidhardt-consulting.com/",
   "email": "felix@neidhardt-consulting.com",
   "areaServed": "DE",
@@ -41,7 +41,7 @@
     "name": "Felix Neidhardt",
     "jobTitle": "Webentwickler und Berater"
   },
-  "knowsAbout": ["Webdesign", "Webentwicklung", "Suchmaschinenoptimierung", "Prozessautomatisierung", "KI-Systeme"]
+  "knowsAbout": ["Webdesign", "Webentwicklung", "App-Entwicklung", "Suchmaschinenoptimierung", "Prozessautomatisierung", "KI-Systeme"]
 }
 </script>
 
@@ -233,7 +233,6 @@ html.scrub .static-layer{display:none}
   font-family:var(--f-mono);font-size:.7rem;font-weight:400;letter-spacing:.22em;text-transform:uppercase;
   color:var(--text-secondary);
 }
-.kicker::before{content:"";width:28px;height:1px;background:var(--accent);flex:none}
 
 .band .sub{
   margin-top:20px;max-width:46ch;color:var(--text-secondary);
@@ -308,7 +307,7 @@ html.scrolled .cue{opacity:0}
   position:relative;z-index:3;display:flex;align-items:flex-end;width:100%;
   padding-bottom:clamp(58px,11vh,120px);
 }
-.static-layer .kicker{margin-bottom:20px}
+.static-layer .kicker{margin-bottom:20px;color:var(--text-primary);text-shadow:0 1px 3px rgba(5,9,15,.9)}
 .static-layer h1{
   font-size:clamp(2.3rem,8.6vw,4rem);line-height:1.03;max-width:16ch;
   text-shadow:var(--tshadow);
@@ -361,7 +360,10 @@ section[id]{scroll-margin-top:90px}
   position:relative;aspect-ratio:4/5;background:var(--panel);
   border:1px solid var(--line);overflow:hidden;
 }
-.portrait-frame img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:saturate(.86) contrast(1.04)}
+.portrait-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:saturate(.88) contrast(1.03);opacity:0;transition:opacity .9s var(--ease)}
+.portrait-frame.has-photo img{opacity:1}
+.portrait-frame.has-photo .ph{display:none}
+.portrait-cap{margin-top:14px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.17em;text-transform:uppercase;color:var(--text-secondary)}
 .portrait-frame .ph{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
   font-family:var(--f-mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text-secondary);
@@ -421,7 +423,6 @@ section[id]{scroll-margin-top:90px}
   margin-top:clamp(44px,6vh,72px);
 }
 .step{position:relative;padding-top:30px;border-top:1px solid var(--line)}
-.step .mark-svg{display:block;width:46px;height:46px;margin-bottom:22px;color:var(--accent)}
 .step .n{
   position:absolute;top:-1px;left:0;height:1px;width:38px;background:var(--accent);
 }
@@ -439,51 +440,31 @@ section[id]{scroll-margin-top:90px}
    ============================================================ */
 .trust{background:var(--canvas-deep);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .trust-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(26px,3.6vw,56px);margin-top:clamp(42px,6vh,70px)}
-.tr{position:relative;padding-left:clamp(44px,4vw,62px)}
-.tr .tick{
-  position:absolute;left:0;top:2px;width:30px;height:30px;color:var(--accent);
-}
+.tr{position:relative;padding-top:26px;border-top:1px solid var(--line)}
+.tr::before{content:"";position:absolute;top:-1px;left:0;height:1px;width:38px;background:var(--accent)}
 .tr h3{font-size:clamp(1.08rem,1.42vw,1.26rem);margin-bottom:11px;letter-spacing:-.015em}
 .tr p{color:var(--text-secondary);font-size:.96rem;line-height:1.58}
 .tr strong{color:var(--text-primary);font-weight:500}
 @media (max-width:760px){.trust-grid{grid-template-columns:1fr;gap:32px}}
 
 /* ============================================================
-   12. SECTION: THE INTERACTIVE MOMENT
+   12. SECTION: EXAMPLES
    ============================================================ */
-.build{text-align:center}
-.build .sec-head{margin:0 auto;max-width:min(100%,640px);text-align:center}
-.build h2{margin-left:auto;margin-right:auto}
-.build .lede{margin-left:auto;margin-right:auto;text-align:center}
-.holder{
-  margin:clamp(40px,6vh,64px) auto 0;width:min(560px,100%);
-  display:flex;flex-direction:column;align-items:center;gap:26px;
+.exlist{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:0 clamp(28px,3.6vw,56px);
+  margin-top:clamp(40px,6vh,66px);list-style:none;
+  border-top:1px solid var(--line);
 }
-.build-stage{position:relative;width:100%;aspect-ratio:16/10;max-height:46vh}
-.build-stage svg{width:100%;height:100%;overflow:visible}
-.build-stage .bl{stroke:var(--line-strong);stroke-width:1.1;fill:none;stroke-linecap:square}
-.build-stage .bn{fill:var(--canvas);stroke:var(--line-strong);stroke-width:1.1}
-.build-stage .bfill{fill:var(--accent);opacity:0}
-.hold-btn{
-  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;
-  padding:16px 34px;border:1px solid var(--line-strong);border-radius:2px;cursor:pointer;
-  font-family:var(--f-mono);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--text-primary);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
-  transition:border-color .4s var(--ease),color .4s var(--ease);
+.exlist li{
+  padding:24px 0;border-bottom:1px solid var(--line);
+  color:var(--text-secondary);font-size:1rem;line-height:1.6;
 }
-.hold-btn::before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--accent-muted);
-  transform:scaleX(var(--hp,0));transform-origin:left;
-}
-.hold-btn span{position:relative}
-.hold-btn:hover{border-color:var(--text-secondary)}
-.hold-btn.done{border-color:var(--accent);color:var(--accent)}
-.build-done{
-  margin-top:4px;max-width:40ch;color:var(--text-secondary);font-size:1.02rem;
-  opacity:0;transform:translateY(10px);
-  transition:opacity .8s var(--ease),transform .8s var(--ease);
-}
-.build-done.on{opacity:1;transform:none}
+.exlist li strong{display:block;color:var(--text-primary);font-weight:500;margin-bottom:6px}
+.ex-foot{margin-top:clamp(30px,4vh,46px);color:var(--text-secondary);font-size:1.02rem;max-width:56ch}
+.ex-foot a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-muted)}
+.ex-foot a:hover{border-bottom-color:var(--accent)}
+@media (max-width:760px){.exlist{grid-template-columns:1fr}}
 
 /* ============================================================
    13. SECTION: FAQ
@@ -548,11 +529,9 @@ footer{position:relative;z-index:2;background:var(--canvas-deep);border-top:1px 
   }
   .rv,.stag > *{opacity:1 !important;transform:none !important}
   .cue{display:none}
-  .build-done{opacity:1;transform:none}
   .env::before,.env::after{animation:none}
 }
 html.rm .rv,html.rm .stag > *{opacity:1 !important;transform:none !important}
-html.rm .build-done{opacity:1 !important;transform:none !important}
 html.rm .cue{display:none}
 </style>
 </head>
@@ -568,10 +547,10 @@ html.rm .cue{display:none}
   </a>
   <div class="nav-links">
     <a href="#leistungen">Leistungen</a>
+    <a href="#beispiele">Beispiele</a>
     <a href="#ablauf">Ablauf</a>
-    <a href="#vertrauen">Vertrauen</a>
     <a href="#fragen">Fragen</a>
-    <a class="btn" href="#termin">Termin buchen</a>
+    <a class="btn" href="#termin">Erstgespräch sichern</a>
   </div>
 </nav>
 
@@ -585,11 +564,11 @@ html.rm .cue{display:none}
     <div class="static-layer">
       <div class="hero-inner">
         <p class="kicker">Neidhardt Consulting</p>
-        <h1>Sie wollten sehen, was ich baue.</h1>
-        <p class="sub">Diese Seite ist die Arbeitsprobe. Websites und individuelle Systeme, von Hand gebaut.</p>
+        <h1>Wir bauen, was bei Ihnen fehlt.</h1>
+        <p class="sub">Websites, Apps und digitale Werkzeuge für Praxen, Restaurants und kleine Betriebe. Fester Preis, festes Datum.</p>
         <div class="cta-row">
-          <a class="btn" href="#termin">Termin buchen</a>
-          <a class="btn btn-ghost" href="#leistungen">Was ich mache</a>
+          <a class="btn" href="#termin">Erstgespräch sichern</a>
+          <a class="btn btn-ghost" href="#beispiele">Beispiele ansehen</a>
         </div>
       </div>
     </div>
@@ -599,31 +578,31 @@ html.rm .cue{display:none}
       <div class="hero-inner">
         <div class="band" data-range="0,0.17" data-entrance="scatter" data-seed="11" data-first="1">
           <p class="kicker">Neidhardt Consulting</p>
-          <p class="band-line" data-split="char">Sie wollten sehen, was ich baue.</p>
+          <p class="band-line" data-split="char">Eine Website, die Termine bringt.</p>
         </div>
 
         <div class="band" data-range="0.20,0.37" data-entrance="grid" data-seed="23" data-spread="0.46">
-          <p class="band-line" data-split="char">Keine Mappe. Kein Pitch.</p>
+          <p class="band-line" data-split="char">Ein QR-Code, der zu Bewertungen führt.</p>
         </div>
 
         <div class="band" data-range="0.40,0.57" data-entrance="punch" data-seed="37">
-          <p class="band-line" data-split="word" data-em="Arbeitsprobe.">Diese Seite ist die Arbeitsprobe.</p>
+          <p class="band-line" data-split="word" data-em="abnimmt.">Ein Tool, das Ihnen Arbeit abnimmt.</p>
         </div>
 
         <div class="band" data-range="0.60,0.77" data-entrance="blur" data-seed="41">
           <span class="blurwrap">
-            <span class="band-line soft" aria-hidden="true">Jede Linie von Hand gesetzt.</span>
-            <span class="band-line sharp">Jede Linie von Hand gesetzt.</span>
+            <span class="band-line soft" aria-hidden="true">Fester Preis, festes Datum.</span>
+            <span class="band-line sharp">Fester Preis, festes Datum.</span>
           </span>
         </div>
 
         <div class="band settle" data-range="0.80,1" data-entrance="rise" data-seed="59" data-last="1">
-          <p class="kicker">Felix Neidhardt</p>
-          <p class="band-line" data-split="word">Websites und Systeme, die Kunden bringen.</p>
-          <p class="sub">Gebaut für Praxen und kleine Unternehmen, die online kaum stattfinden, obwohl ihre Arbeit gut ist.</p>
+          <p class="kicker">Neidhardt Consulting</p>
+          <p class="band-line" data-split="word">Wir bauen, was bei Ihnen fehlt.</p>
+          <p class="sub">Websites, Apps und digitale Werkzeuge für Praxen, Restaurants und kleine Betriebe.</p>
           <div class="cta-row">
-            <a class="btn" href="#termin" tabindex="-1">Termin buchen</a>
-            <a class="btn btn-ghost" href="#leistungen" tabindex="-1">Was ich mache</a>
+            <a class="btn" href="#termin" tabindex="-1">Erstgespräch sichern</a>
+            <a class="btn btn-ghost" href="#beispiele" tabindex="-1">Beispiele ansehen</a>
           </div>
         </div>
       </div>
@@ -643,19 +622,24 @@ html.rm .cue{display:none}
       <div class="face">
         <div class="portrait rv">
           <div class="portrait-frame">
-            <!-- PLATZHALTER: assets/felix.jpg einsetzen, dann die ph-Box löschen -->
+            <!-- Sobald assets/felix.jpg existiert, erscheint das Foto von allein
+                 und der Platzhalter verschwindet. Fehlt die Datei, bleibt der
+                 Platzhalter stehen und nichts bricht. -->
+            <img src="assets/felix.jpg" alt="Felix Neidhardt" loading="lazy" decoding="async"
+                 onload="this.closest('.portrait-frame').classList.add('has-photo')"
+                 onerror="this.remove()">
             <div class="ph">
               <span>Platzhalter</span>
               <span style="letter-spacing:.04em;text-transform:none;font-size:.74rem;line-height:1.5">Hier kommt dein Foto hin<br>(assets/felix.jpg)</span>
             </div>
           </div>
+          <p class="portrait-cap">Felix Neidhardt, Gründer</p>
         </div>
         <div class="face-body">
-          <p class="kicker rv">01 / Wer</p>
-          <h2 class="rv">Ich bin Felix Neidhardt.</h2>
+          <h2 class="rv">Wer dahinter steht.</h2>
           <div class="stag" style="margin-top:26px">
-            <p class="big">Ich baue Websites und digitale Systeme. Meistens für Praxen und kleine Unternehmen, deren Arbeit gut ist und deren Außenauftritt das nicht zeigt.</p>
-            <p>Sie reden mit der Person, die auch baut. Kein Projektmanager dazwischen, keine Weitergabe an jemanden, den Sie nie zu Gesicht bekommen. Wenn etwas nicht geht, sage ich das, statt es zu verkaufen.</p>
+            <p class="big">Wir bauen Websites, Apps und kleine digitale Werkzeuge. Meistens für Praxen, Restaurants und Betriebe, deren Arbeit gut ist und deren Außenauftritt das nicht zeigt.</p>
+            <p>Sie reden mit den Leuten, die auch bauen. Kein Projektmanager dazwischen, keine Weitergabe an jemanden, den Sie nie zu Gesicht bekommen. Wenn etwas nicht geht, sagen wir das, statt es Ihnen zu verkaufen.</p>
           </div>
           <p class="sig rv"><i></i>Neidhardt Consulting</p>
         </div>
@@ -667,15 +651,14 @@ html.rm .cue{display:none}
   <section class="sec" id="leistungen">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker rv">02 / Was</p>
-        <h2 class="rv">Zwei Dinge, richtig gemacht.</h2>
+        <h2 class="rv">Was wir bauen.</h2>
       </div>
       <div class="fields stag">
         <article class="card lead">
           <span class="glowline" aria-hidden="true"></span>
           <span class="num">01</span>
           <h3>Websites</h3>
-          <p>Schnell, klar, auf dem Handy genauso gut wie am Rechner. Gebaut, damit Besucher anrufen oder einen Termin buchen, nicht damit sie nur kurz schauen und wieder gehen.</p>
+          <p>Schnell, klar, auf dem Handy genauso gut wie am Rechner. Gebaut, damit Besucher anrufen oder einen Termin buchen, statt kurz zu schauen und wieder zu gehen.</p>
           <ul>
             <li>Fertig in ein bis drei Wochen, je nach Umfang</li>
             <li>Für Google und für KI-Antworten aufgebaut, nicht nachträglich drangeschraubt</li>
@@ -686,8 +669,8 @@ html.rm .cue{display:none}
         <article class="card">
           <span class="glowline" aria-hidden="true"></span>
           <span class="num">02</span>
-          <h3>Systeme</h3>
-          <p>Was Sie jeden Tag von Hand machen, kann meistens eine Maschine übernehmen. Terminerinnerungen, Anfragen sortieren, Angebote vorbereiten, Rückrufe nachhalten.</p>
+          <h3>Apps und Werkzeuge</h3>
+          <p>Alles, was zwischen Ihnen und Ihren Kunden steht und nicht rund läuft. Ein QR-Code auf dem Tisch, ein Formular, das Anfragen vorsortiert, eine Erinnerung, die von allein rausgeht.</p>
           <ul>
             <li>Gebaut auf Ihren Ablauf, nicht auf ein fertiges Produkt</li>
             <li>Sie behalten die Kontrolle über jeden Schritt</li>
@@ -702,50 +685,32 @@ html.rm .cue{display:none}
   <section class="sec" id="ablauf">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker rv">03 / Wie</p>
-        <h2 class="rv">Vier Schritte. Kein Rätselraten.</h2>
+        <h2 class="rv">So läuft ein Projekt.</h2>
       </div>
       <div class="steps stag">
         <article class="step">
           <i class="n" aria-hidden="true"></i>
-          <svg class="mark-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <path d="M6 10h36v22H24l-10 8v-8H6z" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M14 19h20M14 25h12" stroke="currentColor" stroke-width="1.4" opacity=".5"/>
-          </svg>
           <span class="idx">Schritt 01</span>
           <h3>Gespräch</h3>
-          <p>Zwanzig Minuten. Ich frage, wie Kunden heute zu Ihnen kommen und was Sie daran stört. Danach wissen Sie, ob es passt.</p>
+          <p>Zwanzig Minuten. Wir fragen, wie Kunden heute zu Ihnen kommen und was Sie daran stört. Danach wissen Sie, ob es passt.</p>
         </article>
         <article class="step">
           <i class="n" aria-hidden="true"></i>
-          <svg class="mark-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <path d="M12 6h18l8 8v28H12z" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M30 6v8h8" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M19 26h12M19 33h8" stroke="currentColor" stroke-width="1.4" opacity=".5"/>
-          </svg>
           <span class="idx">Schritt 02</span>
           <h3>Festpreis</h3>
-          <p>Preis und Fertigstellungsdatum bekommen Sie schriftlich, bevor ich anfange. Beides ändert sich danach nicht mehr.</p>
+          <p>Preis und Fertigstellungsdatum bekommen Sie schriftlich, bevor wir anfangen. Beides ändert sich danach nicht mehr.</p>
         </article>
         <article class="step">
           <i class="n" aria-hidden="true"></i>
-          <svg class="mark-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <path d="M8 40V18l16-10 16 10v22" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M8 26h32M24 8v32" stroke="currentColor" stroke-width="1.4" opacity=".5"/>
-          </svg>
           <span class="idx">Schritt 03</span>
           <h3>Bauen</h3>
-          <p>Ich baue. Sie sehen Zwischenstände und sagen in normalen Worten, was anders soll. Ich setze es um.</p>
+          <p>Sie sehen Zwischenstände und sagen in normalen Worten, was anders soll. Wir setzen es um.</p>
         </article>
         <article class="step">
           <i class="n" aria-hidden="true"></i>
-          <svg class="mark-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <path d="M24 6l16 9v18l-16 9-16-9V15z" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M17 24l5 5 10-11" stroke="currentColor" stroke-width="1.6"/>
-          </svg>
           <span class="idx">Schritt 04</span>
           <h3>Übergabe</h3>
-          <p>Die Seite geht online. Domain, Hosting und alle Konten laufen auf Ihren Namen, nicht auf meinen.</p>
+          <p>Alles geht online. Domain, Hosting und sämtliche Konten laufen auf Ihren Namen, nicht auf unseren.</p>
         </article>
       </div>
     </div>
@@ -755,64 +720,46 @@ html.rm .cue{display:none}
   <section class="sec trust" id="vertrauen">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker rv">04 / Warum</p>
-        <h2 class="rv">Warum Sie mir trauen können.</h2>
+        <h2 class="rv">Woran Sie uns messen können.</h2>
       </div>
-      <p class="lede rv">Sie haben einen Anruf von jemandem bekommen, den Sie nicht kennen. Dass der Anruf freundlich war, sagt nichts über die Arbeit. Deshalb hier die vier Punkte, an denen Sie jeden Anbieter prüfen können, mich eingeschlossen.</p>
+      <p class="lede rv">Sie haben einen Anruf von jemandem bekommen, den Sie nicht kennen. Dass der Anruf freundlich war, sagt nichts über die Arbeit. Deshalb hier vier Punkte, an denen Sie jeden Anbieter prüfen können, uns eingeschlossen.</p>
       <div class="trust-grid stag">
         <article class="tr">
-          <svg class="tick" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="4" y="4" width="24" height="24" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M10 16l4 4 8-9" stroke="currentColor" stroke-width="1.6"/>
-          </svg>
           <h3>Alles läuft auf Ihren Namen.</h3>
           <p>Domain, Hosting, Google-Profil, Werbekonto. <strong>Wenn wir getrennte Wege gehen, nehmen Sie alles mit.</strong> Bei vielen Agenturen gehört die Domain der Agentur, und das merkt man erst, wenn man weg will.</p>
         </article>
         <article class="tr">
-          <svg class="tick" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="4" y="4" width="24" height="24" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M10 16l4 4 8-9" stroke="currentColor" stroke-width="1.6"/>
-          </svg>
           <h3>Der Preis steht vorher fest.</h3>
-          <p>Keine Stundenabrechnung, die mit jedem Monat wächst. <strong>Was wir vereinbaren, steht schriftlich da, bevor die erste Zeile entsteht.</strong></p>
+          <p>Keine Stundenabrechnung, die mit jedem Monat wächst. <strong>Was wir vereinbaren, steht schriftlich da, bevor wir anfangen.</strong></p>
         </article>
         <article class="tr">
-          <svg class="tick" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="4" y="4" width="24" height="24" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M10 16l4 4 8-9" stroke="currentColor" stroke-width="1.6"/>
-          </svg>
-          <h3>Sie sehen die Seite, bevor Sie voll zahlen.</h3>
-          <p>Erst wird gebaut, dann schauen Sie in Ruhe. <strong>Kein Geld ins Blaue hinein.</strong> Wenn es Ihnen nicht gefällt, ändere ich es, bis es passt.</p>
+          <h3>Sie sehen das Ergebnis, bevor Sie voll zahlen.</h3>
+          <p>Erst wird gebaut, dann schauen Sie in Ruhe. <strong>Kein Geld ins Blaue hinein.</strong> Wenn es Ihnen nicht gefällt, ändern wir es, bis es passt.</p>
         </article>
         <article class="tr">
-          <svg class="tick" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="4" y="4" width="24" height="24" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M10 16l4 4 8-9" stroke="currentColor" stroke-width="1.6"/>
-          </svg>
-          <h3>Ich verspreche Ihnen keinen Platz 1 bei Google.</h3>
-          <p><strong>Das kann niemand garantieren.</strong> Wer es am Telefon trotzdem tut, verkauft Ihnen etwas, das er nicht liefern kann. Ich sage Ihnen, was realistisch ist, und zeige Ihnen hinterher die Zahlen.</p>
+          <h3>Wir versprechen Ihnen keinen Platz 1 bei Google.</h3>
+          <p><strong>Das kann niemand garantieren.</strong> Wer es am Telefon trotzdem tut, verkauft Ihnen etwas, das er nicht liefern kann. Wir sagen Ihnen, was realistisch ist, und zeigen Ihnen hinterher die Zahlen.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- ---------- 05 THE INTERACTIVE MOMENT ---------- -->
-  <section class="sec build" id="gebaut">
+  <!-- ---------- 05 BEISPIELE ---------- -->
+  <section class="sec" id="beispiele">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker rv" style="justify-content:center">05 / Gebaut</p>
-        <h2 class="rv">So entsteht das.</h2>
+        <h2 class="rv">Beispiele, was das sein kann.</h2>
       </div>
-      <p class="lede rv">Halten Sie den Knopf gedrückt. Der Rest baut sich von allein.</p>
-      <div class="holder">
-        <div class="build-stage rv">
-          <svg viewBox="0 0 400 250" aria-hidden="true" id="buildsvg"></svg>
-        </div>
-        <button class="hold-btn" id="holdbtn" type="button" aria-describedby="builddone">
-          <span id="holdlabel">Gedrückt halten</span>
-        </button>
-        <p class="build-done" id="builddone">Genau so ist diese Seite entstanden. Ein Teil nach dem anderen, bis es steht.</p>
-      </div>
+      <p class="lede rv">Nichts davon kommt fertig aus dem Regal. Jedes Stück wird für den einen Betrieb gebaut, der es braucht.</p>
+      <ul class="exlist stag">
+        <li><strong>Termine ohne Telefon</strong>Eine Praxisseite, auf der Patienten selbst einen Termin buchen, statt in der Warteschleife zu hängen.</li>
+        <li><strong>QR-Code auf dem Tisch</strong>Gäste scannen und landen direkt bei der Speisekarte oder bei der Bewertung, solange das Essen noch gut in Erinnerung ist.</li>
+        <li><strong>Anfragen, die sich selbst sortieren</strong>Ein Formular, das die wichtigen Fragen schon stellt, damit in Ihrem Postfach nur noch Brauchbares ankommt.</li>
+        <li><strong>Weniger geplatzte Termine</strong>Eine Erinnerung, die am Vortag von allein rausgeht, per Mail oder SMS.</li>
+        <li><strong>Gefunden werden</strong>Eine Seite, die Ihre Leistungen so beschreibt, dass Google und die neuen KI-Antworten sie verstehen und weiterempfehlen.</li>
+        <li><strong>Die Aufgabe, die jede Woche wiederkommt</strong>Ein kleines Programm, das Ihnen genau die Handarbeit abnimmt, über die Sie sich jedes Mal ärgern.</li>
+      </ul>
+      <p class="ex-foot rv">Ihre Aufgabe steht nicht dabei? Dann erzählen Sie sie uns im <a href="#termin">Erstgespräch</a>. Wenn wir sie nicht lösen können, sagen wir Ihnen das.</p>
     </div>
   </section>
 
@@ -820,17 +767,16 @@ html.rm .cue{display:none}
   <section class="sec" id="fragen">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker rv">06 / Fragen</p>
-        <h2 class="rv">Was Leute mich fragen.</h2>
+        <h2 class="rv">Fragen, die oft kommen.</h2>
       </div>
       <div class="faq rv" id="faqlist">
         <div class="qa">
           <button type="button" aria-expanded="false">Warum haben Sie mich angerufen?<span class="plus" aria-hidden="true"></span></button>
-          <div class="body"><p>Weil ich mir Ihre Seite angesehen habe und dachte, dass da mehr geht. Ich rufe gezielt an, nicht eine gekaufte Liste von oben nach unten durch. Wenn es nicht passt, sagen Sie das einmal, und Sie hören nichts mehr von mir.</p></div>
+          <div class="body"><p>Weil wir uns Ihren Auftritt angesehen haben und fanden, dass da mehr geht. Wir rufen gezielt an und arbeiten keine gekaufte Liste von oben nach unten ab. Wenn es nicht passt, sagen Sie das einmal, und Sie hören nichts mehr von uns.</p></div>
         </div>
         <div class="qa">
-          <button type="button" aria-expanded="false">Was kostet eine Website bei Ihnen?<span class="plus" aria-hidden="true"></span></button>
-          <div class="body"><p>Das hängt vom Umfang ab. Eine klare, schnelle Seite liegt bei mir deutlich unter dem, was Agenturen für vergleichbare Projekte aufrufen, weil bei mir kein Team mitverdient. Den genauen Preis bekommen Sie nach dem ersten Gespräch, schriftlich, und er ändert sich danach nicht.</p></div>
+          <button type="button" aria-expanded="false">Was kostet das bei Ihnen?<span class="plus" aria-hidden="true"></span></button>
+          <div class="body"><p>Das hängt vom Umfang ab. Den genauen Preis bekommen Sie nach dem Erstgespräch, schriftlich, und er ändert sich danach nicht mehr. Wenn Ihr Vorhaben gar nicht in unser Budget passt, sagen wir Ihnen das im Gespräch und nicht erst im Angebot.</p></div>
         </div>
         <div class="qa">
           <button type="button" aria-expanded="false">Wie lange dauert so ein Projekt?<span class="plus" aria-hidden="true"></span></button>
@@ -838,15 +784,15 @@ html.rm .cue{display:none}
         </div>
         <div class="qa">
           <button type="button" aria-expanded="false">Was muss ich selbst dafür tun?<span class="plus" aria-hidden="true"></span></button>
-          <div class="body"><p>Ein Gespräch, und danach Ihre Texte und Bilder, soweit Sie welche haben. Den Rest mache ich. Wenn Sie keine passenden Bilder haben, klären wir vorher, wie wir das lösen. Sie müssen nichts installieren und nichts bedienen können.</p></div>
+          <div class="body"><p>Ein Gespräch, und danach Ihre Texte und Bilder, soweit Sie welche haben. Den Rest machen wir. Wenn Sie keine passenden Bilder haben, klären wir vorher, wie wir das lösen. Sie müssen nichts installieren und nichts bedienen können.</p></div>
         </div>
         <div class="qa">
-          <button type="button" aria-expanded="false">Gehört mir die Seite hinterher wirklich?<span class="plus" aria-hidden="true"></span></button>
-          <div class="body"><p>Ja. Sie bekommen die Dateien und alle Zugänge, und die Domain läuft von Anfang an auf Ihren Namen. Sie sind an mich nicht gebunden. Ein anderer Entwickler kann jederzeit übernehmen.</p></div>
+          <button type="button" aria-expanded="false">Gehört mir das hinterher wirklich?<span class="plus" aria-hidden="true"></span></button>
+          <div class="body"><p>Ja. Sie bekommen die Dateien und alle Zugänge, und die Domain läuft von Anfang an auf Ihren Namen. Sie sind an uns nicht gebunden. Ein anderer Entwickler kann jederzeit übernehmen.</p></div>
         </div>
         <div class="qa">
           <button type="button" aria-expanded="false">Machen Sie auch die Pflege danach?<span class="plus" aria-hidden="true"></span></button>
-          <div class="body"><p>Wenn Sie möchten. Sie sagen mir Änderungen in einem normalen Satz, ich setze sie um. Ohne Vertrag mit Mindestlaufzeit, den Sie dann doch nicht wieder loswerden.</p></div>
+          <div class="body"><p>Wenn Sie möchten. Sie sagen uns Änderungen in einem normalen Satz, wir setzen sie um. Ohne Vertrag mit Mindestlaufzeit, den Sie dann doch nicht wieder loswerden.</p></div>
         </div>
       </div>
     </div>
@@ -855,12 +801,11 @@ html.rm .cue{display:none}
   <!-- ---------- 07 CLOSE ---------- -->
   <section class="sec close" id="termin">
     <div class="wrap">
-      <p class="kicker rv" style="justify-content:center">07 / Termin</p>
       <h2 class="rv">Reden wir zwanzig Minuten.</h2>
-      <p class="lede rv">Sie erzählen, wie Kunden zu Ihnen kommen. Ich sage Ihnen, was ich an Ihrer Stelle als Erstes machen würde, auch wenn wir danach nicht zusammenarbeiten. Kostet nichts und verpflichtet zu nichts.</p>
+      <p class="lede rv">Sie erzählen, wie Kunden zu Ihnen kommen. Wir sagen Ihnen, was wir an Ihrer Stelle als Erstes angehen würden, auch wenn wir danach nicht zusammenarbeiten. Kostet nichts und verpflichtet zu nichts.</p>
       <div class="cta-row rv">
         <!-- PLATZHALTER: Kalenderlink hier eintragen -->
-        <a class="btn" href="#termin" id="bookbtn">Termin buchen</a>
+        <a class="btn" href="#termin" id="bookbtn">Erstgespräch sichern</a>
         <a class="btn btn-ghost" href="mailto:felix@neidhardt-consulting.com">Lieber schreiben</a>
       </div>
       <div class="direct rv">
@@ -1397,7 +1342,7 @@ function updateRail(){
 }
 
 /* ============================================================
-   6. REVEALS, NAV, FAQ, HOLD
+   6. REVEALS, NAV, FAQ
    ============================================================ */
 var io = new IntersectionObserver(function(entries){
   entries.forEach(function(en){
@@ -1437,109 +1382,6 @@ window.addEventListener('scroll', onPageScroll, { passive:true });
   });
   body.style.height = '0px';
 });
-/* --- the hold interaction --- */
-(function(){
-  var btn = document.getElementById('holdbtn');
-  var label = document.getElementById('holdlabel');
-  var done = document.getElementById('builddone');
-  var svg = document.getElementById('buildsvg');
-  if(!btn || !svg) return;
-
-  var ns = 'http://www.w3.org/2000/svg';
-  var r = rng(7731);
-  var W2 = 400, H2 = 250, cols = 5, rows = 3;
-  var nodes = [], lines = [];
-  var gx = (W2-110)/(cols-1), gy = (H2-110)/(rows-1);
-  var i,j;
-  for(j=0;j<rows;j++){
-    for(i=0;i<cols;i++){
-      nodes.push({ x:55+i*gx, y:55+j*gy, i:i, j:j, t:(j*cols+i)/(cols*rows) });
-    }
-  }
-  function idx(i,j){ return j*cols+i; }
-  for(j=0;j<rows;j++) for(i=0;i<cols;i++){
-    if(i<cols-1) lines.push([idx(i,j), idx(i+1,j)]);
-    if(j<rows-1) lines.push([idx(i,j), idx(i,j+1)]);
-  }
-  lines.forEach(function(l, n){
-    var a = nodes[l[0]], b = nodes[l[1]];
-    var el = document.createElementNS(ns,'line');
-    el.setAttribute('x1',a.x); el.setAttribute('y1',a.y);
-    el.setAttribute('x2',b.x); el.setAttribute('y2',b.y);
-    el.setAttribute('class','bl');
-    var len = Math.hypot(b.x-a.x, b.y-a.y);
-    el.style.strokeDasharray = len;
-    el.style.strokeDashoffset = len;
-    el._len = len;
-    el._t = (Math.min(a.t,b.t)*0.78) + r()*0.14;
-    svg.appendChild(el);
-    l.el = el;
-  });
-  nodes.forEach(function(n){
-    var el = document.createElementNS(ns,'rect');
-    el.setAttribute('x', n.x-3); el.setAttribute('y', n.y-3);
-    el.setAttribute('width',6); el.setAttribute('height',6);
-    el.setAttribute('class','bn');
-    el.style.opacity = 0;
-    svg.appendChild(el);
-    n.el = el;
-  });
-
-  var hp = 0, holding = false, hraf = null, hlast = 0, finished = false;
-
-  function paint(){
-    btn.style.setProperty('--hp', hp.toFixed(3));
-    for(var n=0;n<lines.length;n++){
-      var L = lines[n].el;
-      var k = clamp((hp - L._t)/0.26, 0, 1);
-      L.style.strokeDashoffset = (L._len*(1-k)).toFixed(1);
-    }
-    for(var m=0;m<nodes.length;m++){
-      var N = nodes[m];
-      N.el.style.opacity = clamp((hp - N.t*0.7)/0.2, 0, 1).toFixed(2);
-    }
-    if(hp >= 0.999 && !finished){
-      finished = true;
-      btn.classList.add('done');
-      label.textContent = 'Steht';
-      done.classList.add('on');
-      svg.querySelectorAll('.bl').forEach(function(l){ l.style.stroke = 'var(--accent)'; });
-      svg.querySelectorAll('.bn').forEach(function(n2){ n2.style.stroke = 'var(--accent)'; });
-    }
-  }
-
-  function loop(now){
-    var dt = Math.min(64, now - (hlast || now));
-    hlast = now;
-    var step = dt/1500;
-    if(holding) hp = clamp(hp + step, 0, 1);
-    else if(!finished) hp = clamp(hp - step*0.85, 0, 1);
-    paint();
-    if((holding && hp < 1) || (!holding && hp > 0 && !finished)){
-      hraf = requestAnimationFrame(loop);
-    } else { hraf = null; hlast = 0; }
-  }
-  function start(e){
-    if(finished) return;
-    if(e && e.cancelable) e.preventDefault();
-    holding = true;
-    if(hraf === null){ hlast = 0; hraf = requestAnimationFrame(loop); }
-  }
-  function end(){
-    holding = false;
-    if(hraf === null && hp > 0 && !finished){ hlast = 0; hraf = requestAnimationFrame(loop); }
-  }
-
-  btn.addEventListener('pointerdown', start);
-  window.addEventListener('pointerup', end);
-  window.addEventListener('pointercancel', end);
-  btn.addEventListener('keydown', function(e){ if(e.key===' '||e.key==='Enter'){ start(e); } });
-  btn.addEventListener('keyup', function(e){ if(e.key===' '||e.key==='Enter'){ end(); } });
-
-  function finishNow(){ hp = 1; holding = false; if(hraf!==null){ cancelAnimationFrame(hraf); hraf=null; } paint(); }
-  if(RM.matches) finishNow();
-  window._buildFinishNow = finishNow;
-})();
 
 /* ============================================================
    7. REDUCED MOTION, LIVE AND BOTH WAYS
@@ -1547,7 +1389,6 @@ window.addEventListener('scroll', onPageScroll, { passive:true });
 function pinToFinalStates(){
   docEl.classList.add('rm');
   [].slice.call(document.querySelectorAll('.rv,.stag')).forEach(function(el){ el.classList.add('in','done'); });
-  if(window._buildFinishNow) window._buildFinishNow();
   var st = railState;
   if(st.drawEl){
     st.drawEl.style.strokeDashoffset = 0; st.off = 0;
