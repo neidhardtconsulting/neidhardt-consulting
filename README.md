@@ -56,7 +56,10 @@ schneidet unten einen Streifen ab, bringt es auf Hochformat und legt es an der
 richtigen Stelle ab.
 
 Hat das Foto einen glatten Studiohintergrund, tauscht das Programm ihn gegen
-einen hellen, kühlen Grund. Die Seite ist dunkel, das Foto soll sich davon
+einen hellen, kühlen Grund. Dabei wird für jedes Randpixel geschätzt, zu
+welchem Anteil es zur Person gehört, und die alte Hintergrundfarbe
+herausgerechnet. Ohne diesen Schritt bleibt in halbdurchsichtigen Haarspitzen
+das Beige stecken und fällt auf dem neuen Grund als heller Fleck auf. Die Seite ist dunkel, das Foto soll sich davon
 absetzen statt damit zu verschwimmen. Ein Lichtkreis hinter dem Kopf ist
 bewusst nicht drin: der zeichnet die Silhouette nach und lässt das Foto
 schlecht ausgeschnitten aussehen. Erkennt das Programm keinen glatten
