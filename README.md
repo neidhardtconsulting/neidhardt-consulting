@@ -25,8 +25,19 @@ Im Hintergrund fliegt die Kamera durch einen gewundenen Gang aus 22 Website-Entw
 (Browserleiste, Navigation, Textzeilen, Bildflächen, Buttons). Ferne Seiten sind noch
 verstreute Punkte und setzen sich zusammen, während sie näher kommen. Kurz bevor man
 hindurchfliegt, leuchtet jede Seite auf. Lichtstreifen ziehen vorbei und werden länger, je
-schneller man scrollt, und die Kamera neigt sich in die Kurven. Beim Laden fliegt die Kamera
-einmal in den Gang hinein. Die Vorlagen stehen in `CHROME` und `LAYOUTS` in `index.html`.
+schneller die Kamera fährt. Die Vorlagen stehen in `CHROME` und `LAYOUTS` in `index.html`.
+
+Die Kamera ist eine echte 3D-Kamera mit Schwenk, Neigung und Rolle. Sie folgt den Kurven des
+Gangs und schaut dorthin, wo er weitergeht. Solange ein Text zu lesen ist, gleitet sie ruhig.
+In den Lücken zwischen zwei Texten schießt sie durch mehrere Seiten und dreht sich dabei,
+jedes Mal anders (Liste `MOVES` in `index.html`):
+
+1. eine volle Rolle um die Blickachse,
+2. ein Schwenk zur Seite mit Schräglage,
+3. ein Abtauchen nach unten mit einer Rolle in die Gegenrichtung,
+4. ein Bogen mit Schräglage hinein ins Schlussbild.
+
+Jede Drehung endet wieder aufrecht. Beim Laden dreht sich die Kamera in den Gang hinein.
 
 Die dunkle Zone hinter dem Text folgt dem jeweils sichtbaren Band, damit der Text auch vor
 der hellen Szene lesbar bleibt. Auf Handys und bei "Bewegung reduzieren" gibt es keine
@@ -52,9 +63,10 @@ erzeugt werden.
 Stand 16. Dezember 2026, nach der Umstellung auf reine Websites:
 
 - Textsperre: null Gedankenstriche, kein Hinweis mehr auf Software, Apps oder Automatisierung.
-- Lesbarkeit, schlechtester Bildpunkt unter jedem Hero-Text bei 1440 × 900: Überschriften
-  9,0 bis 13,9 zu 1, Fließtext 6,9 und 7,3 zu 1. Auf dem Handy (375 × 812): Überschrift 8,2,
-  Fließtext 4,8 zu 1, gemessen ohne die zusätzliche Abdunklung über der Szene.
+- Lesbarkeit, schlechtester Bildpunkt unter jedem Hero-Text bei 1440 × 900, gemessen mitten im
+  Band und an den Rändern, wo der Text während einer Drehung erscheint: Überschriften 10,7 bis
+  13,7 zu 1, Fließtext 6,8 und 7,2 zu 1. Auf dem Handy (375 × 812): Überschrift 8,1, Fließtext
+  5,2 zu 1, gemessen ohne die zusätzliche Abdunklung über der Szene.
 - Kein seitlicher Überlauf bei 375, 1024 und 1440 Pixeln Breite.
 - Keine Fehler in der Browser-Konsole.
 

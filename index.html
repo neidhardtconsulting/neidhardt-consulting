@@ -881,6 +881,27 @@ var LAYOUTS = [
     ['R',.06,.74,.27,.93], ['R',.29,.74,.50,.93], ['R',.52,.74,.73,.93], ['R',.75,.74,.94,.93] ]
 ];
 
+/* Camera choreography. While a band is on screen the camera glides; in the
+   gaps between bands it rushes through several pages and turns, each time
+   about another axis. Every turn ends upright. */
+var TAU = 6.2832;
+var MOVES = [
+  { c:0.185, w:0.058, roll: TAU,  tilt: 0,     yaw: 0,     pitch: 0    },   // barrel roll
+  { c:0.385, w:0.058, roll: 0,    tilt: 0.62,  yaw: 0.18,  pitch: 0.04 },   // swing aside, banking
+  { c:0.585, w:0.058, roll: -TAU, tilt: 0,     yaw: -0.10, pitch: 0.26 },   // dive with a counter roll
+  { c:0.785, w:0.058, roll: 0,    tilt: -0.5,  yaw: -0.30, pitch: -0.12 }   // arc into the last page
+];
+var smoother = function(t){ return t*t*t*(t*(t*6-15)+10); };
+function travel(p){                               // 0..1 along the corridor
+  var f = p*0.25;
+  for(var i=0;i<MOVES.length;i++){
+    f += 0.75/MOVES.length * smoother(clamp((p - MOVES[i].c + MOVES[i].w)/(2*MOVES[i].w), 0, 1));
+  }
+  return f;
+}
+function pathX(z){ var o = clamp((z/GAP-(NF-5))/4, 0, 1); return Math.sin(z*0.21+0.6)*1.15*(1-o); }
+function pathY(z){ var o = clamp((z/GAP-(NF-5))/4, 0, 1); return Math.cos(z*0.165)*0.58*(1-o); }
+
 var scene = buildScene();
 var intro = 1;                                    // 0..1, the pull-in on load
 
@@ -967,16 +988,40 @@ function draw(p, t, vel){
   ctx.clearRect(0,0,W,H);
 
   var cx = W*0.5, cy = H*0.455;
-  var spd = Math.min(1, Math.abs(vel)*14);        // 0 at rest, 1 when scrolling hard
-  var scale = Math.sqrt(W*W + H*H)*(W < 760 ? 0.325 : 0.42)*(1 + spd*0.08);
-
-  var e = 1 - Math.pow(1-p, 1.7);
   var ie = 1 - Math.pow(1-intro, 3);
   var span = (NF-3)*GAP + 3.0;
-  var camZ = -3.0 - (1-ie)*7.0 + e*span;
+  var tr = travel(p);
+  var trd = (travel(Math.min(1, p+0.002)) - tr)/0.002;      // how fast the camera moves here
+  var spd = Math.min(1, Math.abs(vel)*3.2*trd);             // 0 at rest, 1 in a hard rush
+  var camZ = -3.0 - (1-ie)*8.0 + tr*span;
   var lp = smoothstep(p, 0.6, 0.9);
   var breathe = Math.sin(t*0.00021)*0.06;
-  var roll = (Math.sin(camZ*0.12 + 0.4)*0.07 + clamp(vel*3.2, -0.09, 0.09)) * (1 - lp*0.85);
+
+  /* the moves between bands */
+  var mRoll = 0, mYaw = 0, mPitch = 0, mZoom = 0, rush = 0;
+  for(var mi=0;mi<MOVES.length;mi++){
+    var M = MOVES[mi], mt = clamp((p - M.c + M.w)/(2*M.w), 0, 1);
+    if(mt <= 0 || mt >= 1) continue;
+    var ms = smoother(mt), arc = Math.sin(Math.PI*ms);
+    mRoll += M.roll*ms + M.tilt*arc; mYaw += M.yaw*arc; mPitch += M.pitch*arc;
+    mZoom += arc; rush = Math.max(rush, arc);
+  }
+  /* the camera rides the corridor and looks where it turns next */
+  var settle = 1 - lp*0.9;
+  var camX = pathX(camZ+2.5)*0.7, camY = pathY(camZ+2.5)*0.7;
+  var yaw = Math.atan2(pathX(camZ+8) - camX, 8)*0.9*settle + mYaw + Math.sin(t*0.00017)*0.015;
+  var pitch = Math.atan2(pathY(camZ+8) - camY, 8)*0.9*settle + mPitch;
+  var roll = mRoll + (Math.sin(camZ*0.12 + 0.4)*0.10 + clamp(vel*3.2, -0.12, 0.12))*settle
+           - (1-ie)*2.4;                                    // the spin-in on load
+  var cyw = Math.cos(yaw), syw = Math.sin(yaw), cpt = Math.cos(pitch), spt = Math.sin(pitch);
+  var scale = Math.sqrt(W*W + H*H)*(W < 760 ? 0.325 : 0.42)*(1 + spd*0.06 + mZoom*0.14);
+  var P3 = { x:0, y:0, z:0 };
+  function view(wx, wy, wz){                       // world to camera space
+    var dx = wx - camX, dy = wy - camY, dz = wz - camZ;
+    var x1 = dx*cyw - dz*syw, z1 = dx*syw + dz*cyw;
+    P3.x = x1; P3.y = dy*cpt - z1*spt; P3.z = dy*spt + z1*cpt;
+    return P3;
+  }
 
   /* --- light at the end of the corridor --- */
   var gR = Math.min(W,H)*(0.30 + lp*0.32 + spd*0.08);
@@ -993,19 +1038,21 @@ function draw(p, t, vel){
 
   /* --- light streaks: short at rest, long when the scroll pulls --- */
   var i, j, d, dz, s, a, wz;
-  var wrap = (NF+6)*GAP, stretch = 0.35 + spd*5.5 + (1-ie)*4.0;
+  var wrap = (NF+6)*GAP, stretch = 0.35 + spd*5.5 + rush*3.0 + (1-ie)*4.0;
   var streakA = [], streakH = [];
   for(i=0;i<scene.warp.length;i++){
     d = scene.warp[i];
     wz = d.z - camZ;
     wz = ((wz % wrap) + wrap) % wrap;
     if(wz < 0.6 || wz > FAR) continue;
-    var tz = Math.min(FAR, wz + stretch);
-    var s1 = FOV/wz, s2 = FOV/tz;
-    var x1 = cx + d.x*s1*scale, y1 = cy + (d.y+breathe)*s1*scale;
-    var x2 = cx + d.x*s2*scale, y2 = cy + (d.y+breathe)*s2*scale;
+    var vh = view(d.x + camX, d.y + breathe + camY, camZ + wz);
+    if(vh.z < 0.5) continue;
+    var s1 = FOV/vh.z, x1 = cx + vh.x*s1*scale, y1 = cy + vh.y*s1*scale;
+    var vt = view(d.x + camX, d.y + breathe + camY, camZ + Math.min(FAR, wz + stretch));
+    if(vt.z < 0.5) continue;
+    var s2 = FOV/vt.z, x2 = cx + vt.x*s2*scale, y2 = cy + vt.y*s2*scale;
     if((x1 < -40 && x2 < -40) || (x1 > W+40 && x2 > W+40) || (y1 < -40 && y2 < -40) || (y1 > H+40 && y2 > H+40)) continue;
-    a = (1 - wz/FAR)*clamp(wz/2.4,0,1)*(0.30 + spd*0.5 + (1-ie)*0.4);
+    a = (1 - wz/FAR)*clamp(wz/2.4,0,1)*(0.30 + spd*0.5 + rush*0.35 + (1-ie)*0.4);
     (d.hot ? streakH : streakA).push(x1, y1, x2, y2, a, d.w);
   }
   ctx.lineCap = 'round';
@@ -1034,11 +1081,12 @@ function draw(p, t, vel){
       var wx = pt.ox + (pt.x - pt.ox)*k;
       var wy = pt.oy + (pt.y - pt.oy)*k + breathe;
       var wzz = pt.oz + (pt.z - pt.oz)*k;
-      dz = wzz - camZ;
+      var vp = view(wx, wy, wzz);
+      dz = vp.z;
       if(dz < 0.35 || dz > FAR){ pt.vis = false; continue; }
       s = FOV/dz;
-      pt.px = cx + wx*s*scale;
-      pt.py = cy + wy*s*scale;
+      pt.px = cx + vp.x*s*scale;
+      pt.py = cy + vp.y*s*scale;
       pt.ps = s;
       pt.fade = (1 - dz/FAR)*clamp(dz/1.4,0,1);
       pt.vis = true;
@@ -1351,7 +1399,7 @@ function onScroll(){
 
 /* --- static mode: the resolved scene with a whisper of drift --- */
 var ambId = null;
-function staticP(){ return (W && W < 760) ? 0.60 : 0.62; }  // the composed still, framed per screen
+function staticP(){ return 0.48; }  // a calm moment between two moves
 function ambient(now){
   draw(staticP(), now);
   ambId = requestAnimationFrame(ambient);
