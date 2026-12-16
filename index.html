@@ -881,96 +881,136 @@ var ctx = cv.getContext('2d', { alpha: true });
 var stage = document.getElementById('stage');
 var dpr = 1, W = 0, H = 0;
 
-var NF = 14, GAP = 2.35, PTS = 16, HW = 1.66, HH = 0.99, FAR = 27, FOV = 2.0;
+/* The scene is one website, sketched across the whole screen. Scattered
+   points drift to their places, then lines are pulled from them, several at
+   once, each with a glowing pen tip. The further you scroll, the more of the
+   page is drawn; it is complete when the last band arrives.
+   Layout units: u runs across the sketched page (0..1), v down it (0..1).
+   The page is taller than the screen, so its lower edge runs out of view. */
 
-/* Website layouts in page units: u runs left to right, v top to bottom, 0..1.
-   L text line, R block, X image (block with diagonals), B button in the
-   accent colour, G ghost button, D browser dot. Every frame is a page that
-   assembles itself: chrome first, then its own layout. */
-var CHROME = [
-  ['L',0,.11,1,.11], ['D',.035,.055], ['D',.06,.055], ['D',.085,.055],
-  ['L',.06,.19,.17,.19], ['L',.60,.19,.66,.19], ['L',.69,.19,.75,.19], ['L',.78,.19,.84,.19],
-  ['B',.88,.165,.95,.215]
-];
-var LAYOUTS = [
-  [ ['L',.06,.34,.46,.34], ['L',.06,.41,.40,.41], ['L',.06,.50,.42,.50], ['L',.06,.555,.35,.555],
-    ['B',.06,.62,.19,.69], ['X',.54,.30,.94,.72],
-    ['R',.06,.79,.34,.93], ['R',.36,.79,.64,.93], ['R',.66,.79,.94,.93] ],
-  [ ['L',.26,.32,.74,.32], ['L',.33,.39,.67,.39], ['L',.30,.47,.70,.47],
-    ['B',.37,.54,.49,.61], ['G',.51,.54,.63,.61], ['X',.06,.69,.94,.93] ],
-  [ ['X',.06,.28,.42,.64], ['L',.48,.31,.92,.31], ['L',.48,.37,.88,.37], ['L',.48,.43,.93,.43],
-    ['L',.48,.49,.84,.49], ['L',.48,.55,.90,.55], ['B',.48,.61,.60,.67],
-    ['R',.06,.74,.27,.93], ['R',.29,.74,.50,.93], ['R',.52,.74,.73,.93], ['R',.75,.74,.94,.93] ]
-];
+var FRAME = { x:0, y:0, w:1, h:1 }, sketch = null, dust = [];
 
-var scene = buildScene();
+var STYLE = {
+  frame: { rgb:'196,219,240', w:1.5,  a:0.66 },
+  ui:    { rgb:'196,219,240', w:1.25, a:0.58 },
+  head:  { rgb:'233,240,246', w:2.8,  a:0.62 },
+  text:  { rgb:'163,183,200', w:1.15, a:0.42 },
+  acc:   { rgb:'255,90,60',   w:1.4,  a:0.80 }
+};
+var KINDS = ['frame','ui','text','head','acc'];
 
-function buildScene(){
-  var r = rng(20261215), frames = [], i, j;
-  for(i=0;i<NF;i++){
-    var z = i*GAP;
-    var order = clamp((i-(NF-5))/4, 0, 1);      // the last pages resolve clean
-    var amp = 1-order;
-    var ocx = Math.sin(z*0.21+0.6)*1.08*amp;
-    var ocy = Math.cos(z*0.165)*0.54*amp;
-    var rot = Math.sin(z*0.14+1.1)*0.14*amp;
-    var co = Math.cos(rot), si = Math.sin(rot);
-    var pts = [], segs = [], quads = [];
+function layoutDesktop(L, R, C, P){
+  R(0,0,1,1.02,'frame',0);                                   // browser window
+  L(0,.055,1,.055,'frame',.05);
+  C(.018,.028,.0085,'ui',.08); C(.032,.028,.0085,'ui',.09); C(.046,.028,.0085,'ui',.10);
+  R(.30,.014,.70,.042,'ui',.09); L(.32,.028,.45,.028,'text',.12);
+  C(.06,.11,.017,'acc',.13); L(.085,.11,.17,.11,'ui',.15);     // site navigation
+  L(.56,.11,.61,.11,'text',.16); L(.64,.11,.69,.11,'text',.17); L(.72,.11,.77,.11,'text',.18);
+  R(.82,.088,.94,.132,'acc',.17,true);
+  L(.04,.165,.96,.165,'text',.20);
+  L(.06,.26,.46,.26,'head',.24); L(.06,.325,.40,.325,'head',.27);   // hero
+  L(.06,.40,.44,.40,'text',.31); L(.06,.44,.41,.44,'text',.32); L(.06,.48,.33,.48,'text',.33);
+  R(.06,.54,.19,.60,'acc',.40,true); R(.21,.54,.33,.60,'ui',.42);
+  R(.53,.22,.94,.64,'ui',.30);                                // hero picture
+  P([[.53,.60],[.61,.47],[.67,.535],[.77,.38],[.86,.50],[.94,.43]],'ui',.36);
+  C(.66,.31,.032,'acc',.38);
+  L(.36,.73,.64,.73,'head',.50); L(.40,.775,.60,.775,'text',.53);   // next section
+  for(var k=0;k<3;k++){
+    var o = k*.2967;
+    R(.06+o,.83,.33+o,1.08,'ui',.58+k*.04);
+    C(.105+o,.885,.02,'acc',.63+k*.04);
+    L(.09+o,.94,.29+o,.94,'text',.65+k*.04); L(.09+o,.975,.25+o,.975,'text',.67+k*.04);
+  }
+}
 
-    var addPt = function(x, y, th, kind){
-      var rx = x*co - y*si + ocx, ry = x*si + y*co + ocy;
-      pts.push({
-        x:rx, y:ry, z:z,
-        ox:rx+(r()*2-1)*5.6, oy:ry+(r()*2-1)*3.7, oz:z+(r()*2-1)*3.1,
-        th:th, kind:kind, k:0, fade:0,
-        px:0, py:0, ps:0, vis:false
-      });
-      return pts.length-1;
-    };
-    var U = function(u){ return -HW + 2*HW*u; };
-    var V = function(v){ return -HH + 2*HH*v; };
+function layoutPhone(L, R, C, P){
+  R(0,0,1,1.02,'frame',0);
+  L(0,.045,1,.045,'frame',.05);
+  C(.05,.023,.007,'ui',.08); C(.085,.023,.007,'ui',.09); C(.12,.023,.007,'ui',.10);
+  R(.25,.012,.80,.034,'ui',.09);
+  C(.11,.09,.014,'acc',.13); L(.17,.09,.40,.09,'ui',.15);
+  L(.82,.078,.92,.078,'text',.16); L(.82,.09,.92,.09,'text',.17); L(.82,.102,.92,.102,'text',.18);
+  R(.07,.15,.93,.38,'ui',.24);
+  P([[.07,.35],[.27,.25],[.42,.31],[.62,.20],[.80,.29],[.93,.24]],'ui',.31);
+  C(.36,.21,.025,'acc',.34);
+  L(.07,.45,.88,.45,'head',.38); L(.07,.49,.70,.49,'head',.41);
+  L(.07,.545,.90,.545,'text',.45); L(.07,.575,.82,.575,'text',.46); L(.07,.605,.60,.605,'text',.47);
+  R(.07,.65,.52,.70,'acc',.52,true);
+  R(.07,.76,.93,.97,'ui',.60); C(.16,.80,.022,'acc',.66);
+  L(.12,.86,.80,.86,'text',.69); L(.12,.89,.70,.89,'text',.71);
+}
 
-    // the page edge, a ring of points as before
-    var ring = [];
-    for(j=0;j<PTS;j++){
-      var q = (j/PTS)*4, x, y;
-      if(q<1){ x=-HW+2*HW*q; y=-HH; }
-      else if(q<2){ x=HW; y=-HH+2*HH*(q-1); }
-      else if(q<3){ x=HW-2*HW*(q-2); y=HH; }
-      else { x=-HW; y=HH-2*HH*(q-3); }
-      ring.push(addPt(x, y, r()*0.5, (j % 8 === 0) ? 'hot' : 'edge'));
-    }
-    for(j=0;j<PTS;j++) segs.push([ring[j], ring[(j+1)%PTS], 0]);
-
-    // chrome and layout. All corners of one element share a threshold, so an
-    // element appears whole instead of line by line.
-    var els = CHROME.concat(LAYOUTS[i % LAYOUTS.length]);
-    for(j=0;j<els.length;j++){
-      var e = els[j], t = e[0], th = 0.10 + r()*0.44;
-      if(t === 'D'){ addPt(U(e[1]), V(e[2]), th, 'dot'); continue; }
-      if(t === 'L'){
-        segs.push([addPt(U(e[1]), V(e[2]), th, 'in'), addPt(U(e[3]), V(e[4]), th, 'in'), 0]);
-        continue;
+function buildSketch(phone, asp){
+  var r = rng(phone ? 7331 : 20261216), strokes = [];
+  function add(keys, kind, g, closed, fill, wob){
+    if(closed) keys = keys.concat([keys[0], keys[1]]);
+    var us = [], vs = [], i, k;
+    // overshoot at the ends, like a quick hand
+    function dir(a, b){ var dx=(b[0]-a[0])*asp, dy=b[1]-a[1], l=Math.sqrt(dx*dx+dy*dy)||1; return [dx/l, dy/l]; }
+    var amp = wob === undefined ? 0.0026 : wob, ph = r()*6.283, fq = 1.2 + r()*1.6;
+    var d0 = dir(keys[0], keys[1]), os = 0.004 + r()*0.006;
+    us.push(keys[0][0] - d0[0]*os/asp); vs.push(keys[0][1] - d0[1]*os);
+    var acc = 0;
+    for(k=0;k<keys.length-1;k++){
+      var a = keys[k], b = keys[k+1];
+      if(closed && k === keys.length-2){ b = [a[0]+(b[0]-a[0])*0.08, a[1]+(b[1]-a[1])*0.08]; }
+      var dx=(b[0]-a[0])*asp, dy=b[1]-a[1], len=Math.sqrt(dx*dx+dy*dy);
+      var n = Math.max(1, Math.ceil(len/0.025)), nx=-dy/(len||1), ny=dx/(len||1);
+      for(i=1;i<=n;i++){
+        var f = i/n, w = Math.sin((acc + len*f)*fq*9 + ph)*amp;
+        us.push(a[0] + (b[0]-a[0])*f + nx*w/asp);
+        vs.push(a[1] + (b[1]-a[1])*f + ny*w);
       }
-      var p0 = addPt(U(e[1]), V(e[2]), th, 'in'), p1 = addPt(U(e[3]), V(e[2]), th, 'in'),
-          p2 = addPt(U(e[3]), V(e[4]), th, 'in'), p3 = addPt(U(e[1]), V(e[4]), th, 'in');
-      var col = (t === 'B') ? 1 : 0;
-      segs.push([p0,p1,col],[p1,p2,col],[p2,p3,col],[p3,p0,col]);
-      if(t === 'X') segs.push([p0,p2,2],[p1,p3,2]);
-      if(t === 'B') quads.push([p0,p1,p2,p3]);
+      acc += len;
     }
-    frames.push({ z:z, pts:pts, segs:segs, quads:quads });
+    if(!closed){
+      var d1 = dir(keys[keys.length-2], keys[keys.length-1]), oe = 0.006 + r()*0.01;
+      us.push(us[us.length-1] + d1[0]*oe/asp); vs.push(vs[vs.length-1] + d1[1]*oe);
+    }
+    var cum = [0], tot = 0;
+    for(i=1;i<us.length;i++){
+      var ex=(us[i]-us[i-1])*asp, ey=vs[i]-vs[i-1];
+      tot += Math.sqrt(ex*ex+ey*ey); cum.push(tot);
+    }
+    strokes.push({
+      u:us, v:vs, cum:cum, tot:tot, kind:kind,
+      s: g + r()*0.05, d: clamp(0.05 + tot*0.11, 0.05, 0.17),
+      ou: -0.15 + r()*1.3, ov: -0.15 + r()*1.0,       // where its anchor point starts
+      fill: fill ? keys.slice(0,4) : null
+    });
   }
-  var dust = [];
-  for(i=0;i<170;i++){
-    dust.push({ x:(r()*2-1)*5.4, y:(r()*2-1)*3.4, z:r()*NF*GAP, ph:r()*6.283, sp:0.22+r()*0.5, sz:0.5+r()*1.2 });
+  function L(u1,v1,u2,v2,kind,g){ add([[u1,v1],[u2,v2]], kind, g, false); }
+  function R(u1,v1,u2,v2,kind,g,fill){ add([[u1,v1],[u2,v1],[u2,v2],[u1,v2]], kind, g, true, fill); }
+  function P(keys,kind,g){ add(keys, kind, g, false); }
+  function C(cu,cv,rr,kind,g){
+    var keys = [], st = r()*6.283, i;
+    for(i=0;i<=26;i++){
+      var th = st + i/24*6.283, q = rr*(1 + Math.sin(i*0.9)*0.04);
+      keys.push([cu + Math.cos(th)*q/asp, cv + Math.sin(th)*q]);
+    }
+    add(keys, kind, g, false, false, 0.0006);
   }
-  return { frames:frames, dust:dust };
+  (phone ? layoutPhone : layoutDesktop)(L, R, C, P);
+  var end = 0, i;
+  for(i=0;i<strokes.length;i++) end = Math.max(end, strokes[i].s + strokes[i].d);
+  for(i=0;i<strokes.length;i++){ strokes[i].s /= end; strokes[i].d /= end; }
+  return strokes;
+}
+
+(function(){
+  var r = rng(4711);
+  for(var i=0;i<130;i++) dust.push({ x:r(), y:r(), ph:r()*6.283, sp:0.22+r()*0.5, sz:0.5+r()*1.2, a:0.15+r()*0.3 });
+})();
+
+function layoutFrame(){
+  var phone = W/H < 0.9;
+  FRAME = phone
+    ? { x:W*0.05,  y:H*0.085, w:W*0.90, h:H*0.98, phone:true }
+    : { x:W*0.035, y:H*0.115, w:W*0.93, h:H*0.95, phone:false };
+  sketch = buildSketch(phone, FRAME.w/FRAME.h);
 }
 
 function resize(){
-  // geometry changed: the lane is recomputed after the canvas is sized
-
   dpr = Math.min(2, window.devicePixelRatio || 1);
   var rect = stage.getBoundingClientRect();
   W = Math.max(1, Math.round(rect.width));
@@ -979,160 +1019,131 @@ function resize(){
   cv.height = Math.round(H*dpr);
   cv.style.width = W+'px';
   cv.style.height = H+'px';
+  layoutFrame();
   computeLane();
 }
 
 function draw(p, t){
-  if(!W || !H) return;
+  if(!W || !H || !sketch) return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
 
-  var cx = W*0.5, cy = H*0.455;
-  var scale = Math.sqrt(W*W + H*H)*(W < 760 ? 0.325 : 0.42);
+  var e = 1 - Math.pow(1-p, 1.7);
+  var dp = clamp((p-0.02)/0.84, 0, 1);            // drawing progress, complete at p = 0.86
+  var lp = smoothstep(p, 0.6, 0.9);               // light phase
+  var by = Math.sin(t*0.00021)*3;
+  var i, j, a;
 
-  var e = 1 - Math.pow(1-p, 1.7);                 // decelerate into the settle
-  var camZ = -3.0 + e*((NF-3)*GAP + 3.0);
-  var pA = clamp(p/0.42, 0, 1);                   // assembly phase
-  var lp = smoothstep(p, 0.54, 0.88);             // light phase
-  var breathe = Math.sin(t*0.00021)*0.06;
-
-  /* --- depth glow at the vanishing point --- */
-  var gR = Math.min(W,H)*(0.26 + lp*0.3);
-  var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, gR);
-  g.addColorStop(0, 'rgba(132,184,232,'+(0.13+lp*0.20).toFixed(3)+')');
-  g.addColorStop(0.45, 'rgba(70,118,170,'+(0.05+lp*0.08).toFixed(3)+')');
+  /* --- soft glow behind the page --- */
+  var gx = W*0.5, gy = H*0.46, gR = Math.min(W,H)*(0.34 + lp*0.3);
+  var g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gR);
+  g.addColorStop(0, 'rgba(132,184,232,'+(0.10+lp*0.12).toFixed(3)+')');
+  g.addColorStop(0.5, 'rgba(70,118,170,'+(0.04+lp*0.05).toFixed(3)+')');
   g.addColorStop(1, 'rgba(70,118,170,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0,0,W,H);
 
-  /* --- ambient dust --- */
-  var i, j, d, dz, s, px, py, a;
+  /* --- dust --- */
   ctx.fillStyle = '#BCD3E8';
-  for(i=0;i<scene.dust.length;i++){
-    d = scene.dust[i];
-    var dzz = d.z + Math.sin(t*0.00012*d.sp + d.ph)*0.9;
-    dz = dzz - camZ;
-    if(dz < 0.5) { dz += NF*GAP; }
-    if(dz > FAR) continue;
-    s = FOV/dz;
-    px = cx + (d.x + Math.sin(t*0.00009*d.sp + d.ph)*0.3)*s*scale;
-    py = cy + (d.y + Math.cos(t*0.00007*d.sp + d.ph*1.7)*0.24 + breathe)*s*scale;
-    if(px < -20 || px > W+20 || py < -20 || py > H+20) continue;
-    a = (1 - dz/FAR)*0.46*clamp(dz/2.2,0,1);
-    ctx.globalAlpha = a;
-    ctx.fillRect(px, py, d.sz, d.sz);
+  for(i=0;i<dust.length;i++){
+    var d = dust[i];
+    var dx = (d.x + Math.sin(t*0.00006*d.sp + d.ph)*0.02)*W;
+    var dy = ((d.y + t*0.0000045*d.sp) % 1)*H;
+    ctx.globalAlpha = d.a*(1 - lp*0.4);
+    ctx.fillRect(dx, dy, d.sz, d.sz);
   }
   ctx.globalAlpha = 1;
 
-  /* --- project page points --- */
-  var fr, pt, k;
-  for(i=0;i<scene.frames.length;i++){
-    fr = scene.frames[i];
-    for(j=0;j<fr.pts.length;j++){
-      pt = fr.pts[j];
-      k = clamp((pA - pt.th)/0.45, 0, 1);
-      k = k*k*(3-2*k);
-      pt.k = k;
-      var wx = pt.ox + (pt.x - pt.ox)*k;
-      var wy = pt.oy + (pt.y - pt.oy)*k + breathe;
-      var wz = pt.oz + (pt.z - pt.oz)*k;
-      dz = wz - camZ;
-      if(dz < 0.35 || dz > FAR){ pt.vis = false; continue; }
-      s = FOV/dz;
-      pt.px = cx + wx*s*scale;
-      pt.py = cy + wy*s*scale;
-      pt.ps = s;
-      pt.fade = (1 - dz/FAR)*clamp(dz/1.6,0,1);
-      pt.vis = true;
+  /* --- the page comes slightly closer while it is drawn --- */
+  var zoom = 1.10 - 0.10*e;
+  ctx.save();
+  ctx.translate(W*0.5, H*0.42);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W*0.5, -H*0.42 + by);
+
+  var F = FRAME, boost = (1 + lp*0.35) * (F.phone ? 0.62 : 1);   // phones: text covers most of the screen
+  var X = function(u){ return F.x + u*F.w; };
+  var Y = function(v){ return F.y + v*F.h; };
+
+  var paths = {}, tips = [], anchors = [], fills = [];
+  for(i=0;i<KINDS.length;i++) paths[KINDS[i]] = new Path2D();
+
+  for(i=0;i<sketch.length;i++){
+    var sk = sketch[i];
+    var tt = clamp((dp - sk.s)/sk.d, 0, 1);
+    if(tt < 1){
+      var ap = smoothstep(dp, sk.s - 0.24, sk.s);
+      anchors.push({
+        x: X(sk.ou + (sk.u[0]-sk.ou)*ap), y: Y(sk.ov + (sk.v[0]-sk.ov)*ap),
+        a: 0.34 + 0.56*ap, hot: sk.kind === 'acc'
+      });
     }
-  }
-
-  /* --- lines, bucketed by alpha so we stroke few paths --- */
-  var BUCKETS = 9, buckets = [], hot = [], b;
-  for(b=0;b<BUCKETS;b++){ buckets.push([]); hot.push([]); }
-  var boost = 1 + lp*0.95;
-
-  function addLine(a1, a2, col){
-    if(!a1.vis || !a2.vis) return;
-    var kk = Math.min(a1.k, a2.k);
-    if(kk <= 0.56) return;
-    var lk = clamp((kk-0.56)/0.44, 0, 1);
-    var al = lk * Math.min(a1.fade, a2.fade) * 0.63 * boost;
-    if(col === 2) al *= 0.42;                     // image diagonals stay quiet
-    if(al < 0.012) return;
-    if(al > 0.92) al = 0.92;
-    var bi = Math.min(BUCKETS-1, Math.floor(al*BUCKETS));
-    (col === 1 ? hot : buckets)[bi].push(a1.px, a1.py, a2.px, a2.py);
-  }
-
-  var sg;
-  for(i=0;i<scene.frames.length;i++){
-    fr = scene.frames[i];
-    for(j=0;j<fr.segs.length;j++){
-      sg = fr.segs[j];
-      addLine(fr.pts[sg[0]], fr.pts[sg[1]], sg[2]);
-    }
-  }
-
-  /* buttons: a faint accent fill, so each page reads as a page */
-  for(i=0;i<scene.frames.length;i++){
-    fr = scene.frames[i];
-    for(j=0;j<fr.quads.length;j++){
-      var qd = fr.quads[j], q0 = fr.pts[qd[0]], q1 = fr.pts[qd[1]], q2 = fr.pts[qd[2]], q3 = fr.pts[qd[3]];
-      if(!q0.vis || !q1.vis || !q2.vis || !q3.vis || q0.k <= 0.56) continue;
-      ctx.globalAlpha = clamp((q0.k-0.56)/0.44,0,1) * q0.fade * 0.22 * boost;
-      ctx.fillStyle = '#FF5A3C';
-      ctx.beginPath();
-      ctx.moveTo(q0.px,q0.py); ctx.lineTo(q1.px,q1.py); ctx.lineTo(q2.px,q2.py); ctx.lineTo(q3.px,q3.py);
-      ctx.closePath(); ctx.fill();
-    }
-  }
-  ctx.globalAlpha = 1;
-
-  ctx.lineWidth = 1;
-  ctx.lineCap = 'butt';
-  function strokeSet(set, rgb){
-    for(var bb=0;bb<BUCKETS;bb++){
-      var arr = set[bb];
-      if(!arr.length) continue;
-      ctx.strokeStyle = 'rgba('+rgb+','+(((bb+0.6)/BUCKETS)*0.92).toFixed(3)+')';
-      ctx.beginPath();
-      for(var ii=0;ii<arr.length;ii+=4){
-        ctx.moveTo(arr[ii], arr[ii+1]);
-        ctx.lineTo(arr[ii+2], arr[ii+3]);
-      }
-      ctx.stroke();
-    }
-  }
-  strokeSet(buckets, '196,219,240');
-  strokeSet(hot, '255,90,60');
-
-  /* --- nodes: bright on the page edge, small and fading inside --- */
-  for(i=0;i<scene.frames.length;i++){
-    fr = scene.frames[i];
-    for(j=0;j<fr.pts.length;j++){
-      pt = fr.pts[j];
-      if(!pt.vis) continue;
-      var inner = pt.kind === 'in';
-      a = pt.fade * (0.30 + pt.k*0.78) * (inner ? (0.62 - pt.k*0.40) : 1);
-      if(a < 0.02) continue;
-      var sz = clamp(1.1 + pt.ps*1.9, 1, 4.6) * (inner ? 0.62 : 1);
-      ctx.globalAlpha = Math.min(0.95, a);
-      ctx.fillStyle = (pt.kind === 'hot') ? '#FF5A3C' : '#DCE9F6';
-      if(pt.kind === 'dot'){
-        ctx.beginPath(); ctx.arc(pt.px, pt.py, Math.max(1, sz*0.62), 0, 6.2832); ctx.fill();
+    if(tt <= 0) continue;
+    var path = paths[sk.kind], target = tt*sk.tot;
+    path.moveTo(X(sk.u[0]), Y(sk.v[0]));
+    var tx = X(sk.u[0]), ty = Y(sk.v[0]);
+    for(j=1;j<sk.u.length;j++){
+      if(sk.cum[j] <= target){
+        tx = X(sk.u[j]); ty = Y(sk.v[j]);
+        path.lineTo(tx, ty);
       } else {
-        ctx.fillRect(pt.px - sz/2, pt.py - sz/2, sz, sz);
+        var f = (target - sk.cum[j-1])/((sk.cum[j]-sk.cum[j-1]) || 1);
+        tx = X(sk.u[j-1] + (sk.u[j]-sk.u[j-1])*f);
+        ty = Y(sk.v[j-1] + (sk.v[j]-sk.v[j-1])*f);
+        path.lineTo(tx, ty);
+        break;
       }
     }
+    if(tt < 1) tips.push({ x:tx, y:ty, hot: sk.kind === 'acc' });
+    else if(sk.fill) fills.push(sk.fill);
+  }
+
+  /* button fills, once their outline is closed */
+  ctx.fillStyle = 'rgba(255,90,60,'+(0.16*boost).toFixed(3)+')';
+  for(i=0;i<fills.length;i++){
+    var q = fills[i];
+    ctx.fillRect(X(q[0][0]), Y(q[0][1]), X(q[2][0])-X(q[0][0]), Y(q[2][1])-Y(q[0][1]));
+  }
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for(i=0;i<KINDS.length;i++){
+    var st = STYLE[KINDS[i]];
+    ctx.lineWidth = st.w;
+    ctx.strokeStyle = 'rgba('+st.rgb+','+Math.min(0.95, st.a*boost).toFixed(3)+')';
+    ctx.shadowColor = KINDS[i] === 'acc' ? 'rgba(255,90,60,.45)' : 'rgba(140,190,240,.38)';
+    ctx.shadowBlur = 7;
+    ctx.stroke(paths[KINDS[i]]);
+  }
+  ctx.shadowBlur = 0;
+
+  /* anchor points waiting for their line */
+  for(i=0;i<anchors.length;i++){
+    var an = anchors[i];
+    ctx.globalAlpha = an.a;
+    ctx.fillStyle = an.hot ? '#FF5A3C' : '#DCE9F6';
+    ctx.fillRect(an.x-1.3, an.y-1.3, 2.6, 2.6);
   }
   ctx.globalAlpha = 1;
 
-  /* --- the caption lane, kept clear (law 7, done in the scene itself) ---
-     destination-out erases the structure WHERE the words live, with a soft
+  /* pen tips */
+  for(i=0;i<tips.length;i++){
+    var tp = tips[i];
+    var tg = ctx.createRadialGradient(tp.x, tp.y, 0, tp.x, tp.y, 9);
+    tg.addColorStop(0, tp.hot ? 'rgba(255,120,90,.55)' : 'rgba(210,230,250,.5)');
+    tg.addColorStop(1, 'rgba(210,230,250,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(tp.x-9, tp.y-9, 18, 18);
+    ctx.fillStyle = tp.hot ? '#FF8A70' : '#F2F7FB';
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, 1.7, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+
+  /* --- the caption lane, kept clear ---
+     destination-out erases the drawing WHERE the words live, with a soft
      falloff, so the lines recede into shadow instead of a grey box being
-     laid over them. The page background shows through untouched. */
-  clearLane(cx, cy, W, H);
+     laid over them. */
+  clearLane(0, 0, W, H);
 }
 
 var LANE = { x:0.30, y:0.80, rx:0.62, ry:0.36 };
@@ -1318,7 +1329,7 @@ function onScroll(){
 
 /* --- static mode: the resolved scene with a whisper of drift --- */
 var ambId = null;
-function staticP(){ return (W && W < 760) ? 0.60 : 0.62; }  // the composed still, framed per screen
+function staticP(){ return 1; }  // the finished drawing
 function ambient(now){
   draw(staticP(), now);
   ambId = requestAnimationFrame(ambient);
