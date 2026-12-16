@@ -51,7 +51,7 @@ und kein wiederholtes Muster aus kurzem Satz plus Verneinung.
 ## Das Portraitfoto
 
 Liegt als `assets/felix.jpg`. Zum Austauschen gibt es eine Ebene höher
-`foto-einbauen.py`: es nimmt das zuletzt gespeicherte Bild aus Downloads,
+`werkzeuge/foto-einbauen.py`: es nimmt das zuletzt gespeicherte Bild aus Downloads,
 schneidet unten einen Streifen ab, bringt es auf Hochformat und legt es an der
 richtigen Stelle ab.
 
@@ -65,8 +65,8 @@ bewusst nicht drin: der zeichnet die Silhouette nach und lässt das Foto
 schlecht ausgeschnitten aussehen. Erkennt das Programm keinen glatten
 Hintergrund, bleibt das Bild unverändert.
 
-    python3 ../foto-einbauen.py
-    python3 ../foto-einbauen.py /Pfad/zum/bild.jpg
+    python3 werkzeuge/foto-einbauen.py
+    python3 werkzeuge/foto-einbauen.py /Pfad/zum/bild.jpg
 
 Im Markup gibt es dafür keinen Handgriff: erscheint die Datei, blendet sich das
 Foto ein und der Platzhalter verschwindet. Fehlt sie, bleibt der Platzhalter.
