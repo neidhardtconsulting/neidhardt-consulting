@@ -11,6 +11,12 @@ impressum.html    Pflichtangaben nach § 5 DDG
 datenschutz.html  Datenschutzerklärung nach DSGVO
 assets/
   legal.css       Stile für die beiden Rechtstexte
+  felix.jpg       Portrait für "Über uns"
+  og.jpg          Vorschaubild für geteilte Links
+  fonts/          die drei Schriften als Dateien (nur Latein), mit Lizenz (OFL.txt).
+                  Sie liegen auf der eigenen Seite, damit beim Besuch keine Daten an
+                  Google gehen. Neue Schnitte also nicht über Google Fonts einbinden,
+                  sondern hier ablegen und in fonts.css eintragen.
 robots.txt
 sitemap.xml
 ```
