@@ -27,17 +27,19 @@ verstreute Punkte und setzen sich zusammen, während sie näher kommen. Kurz bev
 hindurchfliegt, leuchtet jede Seite auf. Lichtstreifen ziehen vorbei und werden länger, je
 schneller die Kamera fährt. Die Vorlagen stehen in `CHROME` und `LAYOUTS` in `index.html`.
 
-Die Kamera ist eine echte 3D-Kamera mit Schwenk, Neigung und Rolle. Sie folgt den Kurven des
-Gangs und schaut dorthin, wo er weitergeht. Solange ein Text zu lesen ist, gleitet sie ruhig.
-In den Lücken zwischen zwei Texten schießt sie durch mehrere Seiten und dreht sich dabei,
-jedes Mal anders (Liste `MOVES` in `index.html`):
+Die Kamera ist eine echte 3D-Kamera mit drei Drehachsen: Neigung zur Seite (Rolle), Schwenk
+nach links und rechts, Kippen nach oben und unten. Sie folgt den Kurven des Gangs und schaut
+dorthin, wo er weitergeht. Die Bewegungen sind über die ganze Reise verteilt (Listen `ROLL`,
+`YAW` und `PITCH` in `index.html`), jede Achse in ihrem eigenen Rhythmus. Zwischen den Texten
+zieht die Fahrt leicht an.
 
-1. eine volle Rolle um die Blickachse,
-2. ein Schwenk zur Seite mit Schräglage,
-3. ein Abtauchen nach unten mit einer Rolle in die Gegenrichtung,
-4. ein Bogen mit Schräglage hinein ins Schlussbild.
+Grenze für die Drehgeschwindigkeit: höchstens etwa 45 Grad pro Bildschirm Scrollweg
+(gemessen: Rolle 43, Schwenk 18, Kippen 10). Eine ganze Rolle um 360 Grad passt deshalb nicht
+hinein; sie wäre auf dieser Scrolllänge zwangsläufig zu schnell.
 
-Jede Drehung endet wieder aufrecht. Beim Laden dreht sich die Kamera in den Gang hinein.
+Die Kamera ist träger als der Text: Sie folgt dem Scrollen mit eigener Verzögerung, so dass
+auch ruckartiges Scrollen weiche Bewegungen ergibt. Die Abdunklung hinter dem Text folgt dem
+Text, nicht der Kamera. Beim Laden fährt die Kamera mit einer leichten Drehung in den Gang.
 
 Die dunkle Zone hinter dem Text folgt dem jeweils sichtbaren Band, damit der Text auch vor
 der hellen Szene lesbar bleibt. Auf Handys und bei "Bewegung reduzieren" gibt es keine
@@ -64,9 +66,9 @@ Stand 16. Dezember 2026, nach der Umstellung auf reine Websites:
 
 - Textsperre: null Gedankenstriche, kein Hinweis mehr auf Software, Apps oder Automatisierung.
 - Lesbarkeit, schlechtester Bildpunkt unter jedem Hero-Text bei 1440 × 900, gemessen mitten im
-  Band und an den Rändern, wo der Text während einer Drehung erscheint: Überschriften 10,7 bis
-  13,7 zu 1, Fließtext 6,8 und 7,2 zu 1. Auf dem Handy (375 × 812): Überschrift 8,1, Fließtext
-  5,2 zu 1, gemessen ohne die zusätzliche Abdunklung über der Szene.
+  Band und am Rand, wo der Text erscheint: Überschriften 9,0 bis 13,5 zu 1, Fließtext 5,7 und
+  7,4 zu 1. Auf dem Handy (375 × 812): Überschrift 8,1, Fließtext 5,2 zu 1, gemessen ohne die
+  zusätzliche Abdunklung über der Szene.
 - Kein seitlicher Überlauf bei 375, 1024 und 1440 Pixeln Breite.
 - Keine Fehler in der Browser-Konsole.
 

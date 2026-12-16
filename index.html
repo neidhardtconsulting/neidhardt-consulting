@@ -881,21 +881,34 @@ var LAYOUTS = [
     ['R',.06,.74,.27,.93], ['R',.29,.74,.50,.93], ['R',.52,.74,.73,.93], ['R',.75,.74,.94,.93] ]
 ];
 
-/* Camera choreography. While a band is on screen the camera glides; in the
-   gaps between bands it rushes through several pages and turns, each time
-   about another axis. Every turn ends upright. */
+/* Camera choreography. The moves are spread over the whole journey, so a
+   turn takes several screens of scrolling, never one. Between keyframes the
+   angles ease in and out. The camera leans from side to side (roll), pans
+   (yaw) and tilts (pitch), each on its own rhythm, so the three axes never
+   peak together. No turn exceeds about 45 degrees per screen of scrolling.
+   The camera also trails the scroll with its own inertia (see the drive
+   loop). */
 var TAU = 6.2832;
-var MOVES = [
-  { c:0.185, w:0.058, roll: TAU,  tilt: 0,     yaw: 0,     pitch: 0    },   // barrel roll
-  { c:0.385, w:0.058, roll: 0,    tilt: 0.62,  yaw: 0.18,  pitch: 0.04 },   // swing aside, banking
-  { c:0.585, w:0.058, roll: -TAU, tilt: 0,     yaw: -0.10, pitch: 0.26 },   // dive with a counter roll
-  { c:0.785, w:0.058, roll: 0,    tilt: -0.5,  yaw: -0.30, pitch: -0.12 }   // arc into the last page
-];
 var smoother = function(t){ return t*t*t*(t*(t*6-15)+10); };
+var ease = function(t){ return 0.5 - 0.5*Math.cos(Math.PI*t); };
+function keyed(keys, p){
+  if(p <= keys[0][0]) return keys[0][1];
+  for(var i=1;i<keys.length;i++){
+    if(p <= keys[i][0]){
+      var a = keys[i-1], b = keys[i];
+      return a[1] + (b[1]-a[1])*ease((p-a[0])/(b[0]-a[0]));
+    }
+  }
+  return keys[keys.length-1][1];
+}
+var YAW   = [[0,0],[0.20,0.16],[0.42,-0.13],[0.64,0.12],[0.84,-0.10],[1,0]];
+var PITCH = [[0,0],[0.30,0.08],[0.52,-0.07],[0.74,0.09],[0.92,0],[1,0]];
+var ROLL  = [[0,0],[0.18,0.30],[0.40,-0.34],[0.62,0.36],[0.82,-0.22],[1,0]];
+var GAPS = [0.185, 0.385, 0.585, 0.785];
 function travel(p){                               // 0..1 along the corridor
-  var f = p*0.25;
-  for(var i=0;i<MOVES.length;i++){
-    f += 0.75/MOVES.length * smoother(clamp((p - MOVES[i].c + MOVES[i].w)/(2*MOVES[i].w), 0, 1));
+  var f = p*0.72;                                 // steady glide, a gentle pull in the gaps
+  for(var i=0;i<GAPS.length;i++){
+    f += 0.28/GAPS.length * smoother(clamp((p - GAPS[i] + 0.09)/0.18, 0, 1));
   }
   return f;
 }
@@ -981,7 +994,7 @@ function resize(){
   computeLane();
 }
 
-function draw(p, t, vel){
+function draw(p, t, vel, bandP){
   if(!W || !H) return;
   vel = vel || 0;
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -992,29 +1005,26 @@ function draw(p, t, vel){
   var span = (NF-3)*GAP + 3.0;
   var tr = travel(p);
   var trd = (travel(Math.min(1, p+0.002)) - tr)/0.002;      // how fast the camera moves here
-  var spd = Math.min(1, Math.abs(vel)*3.2*trd);             // 0 at rest, 1 in a hard rush
+  var spd = Math.min(1, Math.abs(vel)*2.2*trd);             // 0 at rest, 1 in a hard rush
   var camZ = -3.0 - (1-ie)*8.0 + tr*span;
   var lp = smoothstep(p, 0.6, 0.9);
   var breathe = Math.sin(t*0.00021)*0.06;
 
-  /* the moves between bands */
-  var mRoll = 0, mYaw = 0, mPitch = 0, mZoom = 0, rush = 0;
-  for(var mi=0;mi<MOVES.length;mi++){
-    var M = MOVES[mi], mt = clamp((p - M.c + M.w)/(2*M.w), 0, 1);
-    if(mt <= 0 || mt >= 1) continue;
-    var ms = smoother(mt), arc = Math.sin(Math.PI*ms);
-    mRoll += M.roll*ms + M.tilt*arc; mYaw += M.yaw*arc; mPitch += M.pitch*arc;
-    mZoom += arc; rush = Math.max(rush, arc);
-  }
+  /* the choreography */
+  var mYaw = keyed(YAW, p), mPitch = keyed(PITCH, p);
+  var mRoll = keyed(ROLL, p);
+  var rush = 0;
+  for(var gi=0;gi<GAPS.length;gi++) rush = Math.max(rush, Math.cos(clamp((p-GAPS[gi])/0.09, -1, 1)*Math.PI*0.5));
+  var mZoom = rush*0.5;
   /* the camera rides the corridor and looks where it turns next */
   var settle = 1 - lp*0.9;
   var camX = pathX(camZ+2.5)*0.7, camY = pathY(camZ+2.5)*0.7;
   var yaw = Math.atan2(pathX(camZ+8) - camX, 8)*0.9*settle + mYaw + Math.sin(t*0.00017)*0.015;
   var pitch = Math.atan2(pathY(camZ+8) - camY, 8)*0.9*settle + mPitch;
-  var roll = mRoll + (Math.sin(camZ*0.12 + 0.4)*0.10 + clamp(vel*3.2, -0.12, 0.12))*settle
-           - (1-ie)*2.4;                                    // the spin-in on load
+  var roll = mRoll + (Math.sin(camZ*0.12 + 0.4)*0.06 + clamp(vel*1.2, -0.05, 0.05))*settle
+           - (1-ie)*0.45;                                   // a slow turn-in on load
   var cyw = Math.cos(yaw), syw = Math.sin(yaw), cpt = Math.cos(pitch), spt = Math.sin(pitch);
-  var scale = Math.sqrt(W*W + H*H)*(W < 760 ? 0.325 : 0.42)*(1 + spd*0.06 + mZoom*0.14);
+  var scale = Math.sqrt(W*W + H*H)*(W < 760 ? 0.325 : 0.42)*(1 + spd*0.04 + mZoom*0.08);
   var P3 = { x:0, y:0, z:0 };
   function view(wx, wy, wz){                       // world to camera space
     var dx = wx - camX, dy = wy - camY, dz = wz - camZ;
@@ -1038,7 +1048,7 @@ function draw(p, t, vel){
 
   /* --- light streaks: short at rest, long when the scroll pulls --- */
   var i, j, d, dz, s, a, wz;
-  var wrap = (NF+6)*GAP, stretch = 0.35 + spd*5.5 + rush*3.0 + (1-ie)*4.0;
+  var wrap = (NF+6)*GAP, stretch = 0.35 + spd*4.0 + rush*1.2 + (1-ie)*2.5;
   var streakA = [], streakH = [];
   for(i=0;i<scene.warp.length;i++){
     d = scene.warp[i];
@@ -1052,7 +1062,7 @@ function draw(p, t, vel){
     if(vt.z < 0.5) continue;
     var s2 = FOV/vt.z, x2 = cx + vt.x*s2*scale, y2 = cy + vt.y*s2*scale;
     if((x1 < -40 && x2 < -40) || (x1 > W+40 && x2 > W+40) || (y1 < -40 && y2 < -40) || (y1 > H+40 && y2 > H+40)) continue;
-    a = (1 - wz/FAR)*clamp(wz/2.4,0,1)*(0.30 + spd*0.5 + rush*0.35 + (1-ie)*0.4);
+    a = (1 - wz/FAR)*clamp(wz/2.4,0,1)*(0.30 + spd*0.45 + rush*0.15 + (1-ie)*0.3);
     (d.hot ? streakH : streakA).push(x1, y1, x2, y2, a, d.w);
   }
   ctx.lineCap = 'round';
@@ -1182,7 +1192,7 @@ function draw(p, t, vel){
      destination-out erases the structure WHERE the words live, with a soft
      falloff, so the lines recede into shadow instead of a grey box being
      laid over them. */
-  laneAt(p);
+  laneAt(bandP === undefined ? p : bandP);
   clearLane(cx, cy, W, H);
 }
 
@@ -1363,13 +1373,15 @@ function updateBands(p){
 /* ============================================================
    3. DRIVE LOOP (dt-normalised lerp that rests)
    ============================================================ */
-var target = 0, shown = 0, rafId = null, lastTick = 0, heroOn = true, scrubOn = false;
+var target = 0, shown = 0, camShown = 0, rafId = null, lastTick = 0, heroOn = true, scrubOn = false;
 
 function tick(now){
   var dt = Math.min(100, now - (lastTick || now));
   lastTick = now;
   var k = 0.16;
   shown += (target - shown)*(1 - Math.pow(1-k, dt/16.667));
+  // the camera is heavier than the words: it follows the scroll more slowly
+  camShown += (target - camShown)*(1 - Math.pow(1-0.045, dt/16.667));
 
   if(loadK < 1 && loadStart){
     loadK = clamp((now - loadStart)/900, 0, 1);
@@ -1377,13 +1389,14 @@ function tick(now){
   }
 
   if(intro < 1 && introStart){
-    intro = clamp((now - introStart)/2200, 0, 1);
+    intro = clamp((now - introStart)/3200, 0, 1);
   }
 
-  var settled = Math.abs(target-shown) < 0.0004 && loadK >= 1 && intro >= 1;
-  if(settled){ shown = target; lastTick = 0; }
+  var settled = Math.abs(target-shown) < 0.0004 && Math.abs(target-camShown) < 0.0004 &&
+                loadK >= 1 && intro >= 1;
+  if(settled){ shown = target; camShown = target; lastTick = 0; }
 
-  draw(shown, now, target - shown);
+  draw(camShown, now, target - camShown, shown);
   updateBands(shown);
 
   if(settled){ rafId = null; } else { rafId = requestAnimationFrame(tick); }
@@ -1423,7 +1436,7 @@ function enableScrub(){
   intro = (heroProgress() < 0.02) ? 0 : 1; introStart = loadStart;
   window.addEventListener('scroll', onScroll, { passive:true });
   target = heroProgress();
-  shown = target;
+  shown = target; camShown = target;
   updateBands(shown);
   kick();
 }
@@ -1595,7 +1608,7 @@ window.addEventListener('resize', function(){
     resize();
     buildRail();
     updateRail();
-    if(scrubOn){ target = heroProgress(); shown = target; kick(); draw(shown, performance.now()); }
+    if(scrubOn){ target = heroProgress(); shown = target; camShown = target; kick(); draw(camShown, performance.now(), 0, shown); }
     else { if(RM.matches) draw(staticP(), 0); }
     [].slice.call(document.querySelectorAll('#faqlist .qa')).forEach(function(qa){
       var b = qa.querySelector('.body');
