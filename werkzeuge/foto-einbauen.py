@@ -123,6 +123,44 @@ def hintergrund_tauschen(bild):
                 erreicht[ni] = 1
                 q.append(ni)
 
+    # Eingeschlossene Luecken: wo sich eine Locke zu einer Schlaufe schliesst,
+    # sieht man durch das Haar den Hintergrund. Vom Bildrand aus ist er nicht
+    # erreichbar und bliebe als beiges Stueck stehen. Gesucht werden kleine
+    # Flaechen in Hintergrundfarbe, die ringsum von dunklem Haar umgeben sind.
+    # Haut faellt heraus: sie ist gross und ihr Rand ist hell. Gesucht wird nur
+    # im oberen Drittel, dort sitzt das Haar. Die Schwelle ist weit, weil
+    # durch ein Haarbuendel scheinender Hintergrund gemischt und dunkler ist.
+    schon = bytearray(N)
+    luecken = 0
+    for s0 in range(N):
+        if erreicht[s0] or schon[s0] or abstand[s0] >= 70 or s0 // B > H * 0.34:
+            continue
+        q = collections.deque([s0])
+        schon[s0] = 1
+        teil = [s0]
+        while q and len(teil) < 4000:
+            i = q.popleft()
+            for ni in nachbarn(i):
+                if (ni >= 0 and not erreicht[ni] and not schon[ni] and abstand[ni] < 70
+                        and ni // B <= H * 0.34):
+                    schon[ni] = 1
+                    q.append(ni)
+                    teil.append(ni)
+        if q or len(teil) >= 4000:
+            continue                      # zu gross, das ist Haut
+        menge = set(teil)
+        ring = {ni for i in teil for ni in nachbarn(i) if ni >= 0 and ni not in menge}
+        if not ring:
+            continue
+        hell = sum(0.299 * px[i][0] + 0.587 * px[i][1] + 0.114 * px[i][2]
+                   for i in ring) / len(ring)
+        if hell < 100:
+            for i in teil:
+                erreicht[i] = 1
+            luecken += len(teil)
+    if luecken:
+        print("Hintergrund: %d Pixel in eingeschlossenen Luecken freigestellt" % luecken)
+
     anteil = 1.0 - sum(erreicht) / float(N)
     if not 0.22 < anteil < 0.88:
         print("Hintergrund: Koerper waere %.0f %% gross, das ist unplausibel, "
@@ -179,25 +217,58 @@ def hintergrund_tauschen(bild):
     alpha = bytearray(Image.frombytes("L", (B, H), bytes(alpha))
                       .filter(ImageFilter.GaussianBlur(0.7)).tobytes())
 
-    # Alte Hintergrundfarbe aus halbdurchsichtigen Pixeln herausrechnen.
-    # Ohne das bleibt in Haarspitzen das Beige stecken und faellt auf dem
-    # neuen, kuehlen Grund als heller Fleck auf.
+    # Ganz schwache Deckung sind einzelne Haerchen, die auf dem hellen Grund
+    # nur als blasse graue Faeden erscheinen. Sie werden abgeschnitten, der
+    # Rest streckt sich wieder auf volle Deckung. Das haelt die Silhouette ruhig.
+    alpha = bytearray(0 if v <= 51 else int(255 * (v - 51) / 204.0) for v in alpha)
+
+    # Farbe der Person in der Randzone. Zurueckrechnen allein reicht nicht:
+    # bei duennen Haarsträhnen ist die geschaetzte Deckung klein und jeder
+    # kleine Fehler dort ist ein grosser Farbfehler. Es bleibt ein graues
+    # Beige uebrig, das auf dem kuehlen Grund als heller Faden auffaellt.
+    # Darum wird die Farbe stattdessen von innen nach aussen ausgebreitet:
+    # jedes Randpixel bekommt den Mittelwert seiner schon bekannten Nachbarn,
+    # ausgehend vom sicheren Koerper. Haar bleibt so dunkles Haar.
+    farbe = [None] * N
+    for i in range(N):
+        if innen[i]:
+            farbe[i] = px[i]
+    front = [i for i in range(N) if innen[i]]
+    for _ in range(16):
+        naechste = []
+        fertig = set()
+        for i in front:
+            for ni in nachbarn(i):
+                if ni >= 0 and farbe[ni] is None and aussen[ni] and ni not in fertig:
+                    fertig.add(ni)
+                    naechste.append(ni)
+        for ni in naechste:
+            bekannt = [farbe[n] for n in nachbarn(ni) if n >= 0 and farbe[n] is not None]
+            farbe[ni] = tuple(sum(c[k] for c in bekannt) // len(bekannt) for k in range(3))
+        front = naechste
+        if not front:
+            break
+
+    # Ab hoher Deckung stimmt das Zurueckrechnen der alten Hintergrundfarbe
+    # gut, bei niedriger gilt die ausgebreitete Farbe. Dazwischen blendet es.
     #   gesehen = person * a + hintergrund * (1 - a)
     entgiftet = []
     korrigiert = 0
     for i in range(N):
         a = alpha[i] / 255.0
         p = px[i]
-        if 0.04 < a < 0.97:
+        if 0.01 < a < 0.97 and farbe[i] is not None:
             korrigiert += 1
+            w = min(1.0, max(0.0, (0.95 - a) / 0.35))
             neu = []
             for c in range(3):
                 v = (p[c] - bg[c] * (1 - a)) / a
-                neu.append(0 if v < 0 else 255 if v > 255 else int(v))
+                v = 0 if v < 0 else 255 if v > 255 else v
+                neu.append(int(w * farbe[i][c] + (1 - w) * v))
             entgiftet.append(tuple(neu))
         else:
             entgiftet.append(p)
-    print("Hintergrund: ersetzt, %d Randpixel entfaerbt, %d freistehende verworfen"
+    print("Hintergrund: ersetzt, %d Randpixel neu eingefaerbt, %d freistehende verworfen"
           % (korrigiert, reste))
     person = Image.new("RGB", (B, H))
     person.putdata(entgiftet)

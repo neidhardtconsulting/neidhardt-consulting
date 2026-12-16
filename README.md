@@ -59,7 +59,14 @@ Hat das Foto einen glatten Studiohintergrund, tauscht das Programm ihn gegen
 einen hellen, kühlen Grund. Dabei wird für jedes Randpixel geschätzt, zu
 welchem Anteil es zur Person gehört, und die alte Hintergrundfarbe
 herausgerechnet. Ohne diesen Schritt bleibt in halbdurchsichtigen Haarspitzen
-das Beige stecken und fällt auf dem neuen Grund als heller Fleck auf. Die Seite ist dunkel, das Foto soll sich davon
+das Beige stecken und fällt auf dem neuen Grund als heller Fleck auf.
+
+Drei weitere Fälle sind abgedeckt, weil sie auf dem hellen Grund auffallen:
+Die Farbe der Randpixel wird nicht nur zurückgerechnet, sondern von innen nach
+außen aus dem Haar übernommen, sonst bleibt bei dünnen Strähnen ein graues
+Beige. Ganz schwache Deckung (einzelne Härchen) wird abgeschnitten. Und wo sich
+eine Locke zu einer Schlaufe schließt, wird der Hintergrund dahinter als
+Hintergrund erkannt statt als beiges Stück im Haar. Die Seite ist dunkel, das Foto soll sich davon
 absetzen statt damit zu verschwimmen. Ein Lichtkreis hinter dem Kopf ist
 bewusst nicht drin: der zeichnet die Silhouette nach und lässt das Foto
 schlecht ausgeschnitten aussehen. Erkennt das Programm keinen glatten
