@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Neidhardt Consulting | Websites und individuelle Software</title>
-<meta name="description" content="Neidhardt Consulting entwickelt Websites und individuelle Software, zugeschnitten auf Ihre Abläufe und bestehenden Systeme. Fester Preis, festes Datum, sämtliche Zugänge laufen auf Ihren Namen.">
+<title>Neidhardt Consulting | Websites für Unternehmen</title>
+<meta name="description" content="Neidhardt Consulting entwirft und entwickelt Websites für Unternehmen jeder Branche, zugeschnitten auf Ihr Angebot und Ihre Kunden. Fester Preis, festes Datum.">
 <meta name="theme-color" content="#0B1620">
 <meta name="author" content="Felix Neidhardt">
 <meta name="robots" content="index, follow">
@@ -14,8 +14,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Neidhardt Consulting">
-<meta property="og:title" content="Neidhardt Consulting | Websites und individuelle Software">
-<meta property="og:description" content="Wir bauen, was bei Ihnen fehlt. Websites und individuelle Software, zugeschnitten auf Ihre Abläufe.">
+<meta property="og:title" content="Neidhardt Consulting | Websites für Unternehmen">
+<meta property="og:description" content="Websites, die man ernst nimmt. Entworfen und entwickelt für Unternehmen jeder Branche.">
 <meta property="og:url" content="https://neidhardt-consulting.com/">
 <meta property="og:image" content="https://neidhardt-consulting.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "name": "Neidhardt Consulting",
-  "description": "Entwicklung von Websites und individueller Software für Unternehmen.",
+  "description": "Entwurf und Entwicklung von Websites für Unternehmen.",
   "url": "https://neidhardt-consulting.com/",
   "email": "felix@neidhardt-consulting.com",
   "areaServed": "DE",
@@ -39,9 +39,9 @@
   "founder": {
     "@type": "Person",
     "name": "Felix Neidhardt",
-    "jobTitle": "Geschäftsführer"
+    "jobTitle": "Inhaber"
   },
-  "knowsAbout": ["Webdesign", "Webentwicklung", "App-Entwicklung", "Suchmaschinenoptimierung", "Prozessautomatisierung", "KI-Systeme"]
+  "knowsAbout": ["Webdesign", "Webentwicklung", "Suchmaschinenoptimierung"]
 }
 </script>
 
@@ -217,16 +217,37 @@ html.scrub .static-layer{display:none}
   font-size:clamp(2.1rem,5.1vw,4.1rem);line-height:1.04;letter-spacing:-.028em;
 ;text-wrap:balance}
 
-/* settle band sits centred, where the camera comes to rest */
-.band.settle{
-  left:50%;transform:translateX(-50%);text-align:center;
-  bottom:clamp(90px,14vh,170px);width:min(880px,88vw);
+/* settle band: in the same lane as the bands before it. The portrait takes
+   the right side and arrives with it. */
+.band.settle{width:min(560px,50vw)}
+
+/* the portrait band */
+.band-photo{
+  left:auto;right:var(--gutter);bottom:auto;top:50%;width:auto;
+  transform:translateY(-46%);text-shadow:none;
 }
-.band.settle::before{
-  inset:-60% -30%;
-  background:radial-gradient(ellipse 64% 72% at 50% 50%,rgba(5,9,15,.7) 0%,rgba(5,9,15,.46) 48%,rgba(5,9,15,0) 78%);
+.band-photo::before{display:none}
+.hero-photo{
+  --kc:clamp(0,(var(--k,0) - .08)*2.1,1);
+  position:relative;height:min(58vh,47vw,560px);aspect-ratio:4/5;
+  background:var(--panel);border:1px solid var(--line-strong);
+  box-shadow:0 34px 90px -24px rgba(0,0,0,.7);
+  opacity:var(--kc);
+  transform:translateY(calc((1 - var(--kc))*26px)) scale(calc(.97 + .03*var(--kc)));
+  filter:blur(calc((1 - var(--kc))*6px));
 }
-.band.settle .kicker{justify-content:center}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.hero-photo::before,.hero-photo::after{
+  content:"";position:absolute;width:26px;height:26px;border:1px solid var(--accent);pointer-events:none;
+  opacity:clamp(0,(var(--k,0) - .5)*3,1);
+}
+.hero-photo::before{top:-8px;left:-8px;border-right:0;border-bottom:0}
+.hero-photo::after{bottom:-8px;right:-8px;border-left:0;border-top:0}
+.hero-photo-cap{
+  margin-top:16px;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--text-primary);text-shadow:0 1px 3px rgba(5,9,15,.9);
+  opacity:clamp(0,(var(--k,0) - .55)*3.2,1);
+}
 
 .kicker{
   display:flex;align-items:center;gap:12px;margin-bottom:18px;
@@ -238,9 +259,7 @@ html.scrub .static-layer{display:none}
   margin-top:20px;max-width:46ch;color:var(--text-secondary);
   font-size:clamp(1.06rem,1.32vw,1.24rem);line-height:1.6;
 }
-.band.settle .sub{margin-left:auto;margin-right:auto}
 .band .cta-row{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px}
-.band.settle .cta-row{justify-content:center}
 
 /* --- split-text engine --- */
 .w{display:inline-block;white-space:pre}
@@ -308,6 +327,18 @@ html.scrolled .cue{opacity:0}
   padding-bottom:clamp(58px,11vh,120px);
 }
 .static-layer .kicker{margin-bottom:20px;color:var(--text-primary);text-shadow:0 1px 3px rgba(5,9,15,.9)}
+.byline{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.byline-photo{
+  position:relative;flex:none;width:clamp(60px,16vw,84px);aspect-ratio:4/5;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line-strong);
+  animation:photoIn 1s var(--ease) .15s both;
+}
+.byline-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.byline-text{display:flex;flex-direction:column;gap:7px}
+.static-layer .byline .kicker{margin:0}
+.byline-name{font-size:.95rem;color:var(--text-primary);text-shadow:0 1px 3px rgba(5,9,15,.9)}
+@keyframes photoIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.byline-photo{animation:none}}
 .static-layer h1{
   font-size:clamp(2.3rem,8.6vw,4rem);line-height:1.03;max-width:16ch;
   text-shadow:var(--tshadow);
@@ -563,9 +594,15 @@ html.rm .cue{display:none}
     <!-- static composition: phones, reduced motion, and before JS runs -->
     <div class="static-layer">
       <div class="hero-inner">
-        <p class="kicker">Neidhardt Consulting</p>
-        <h1>Wir bauen, was bei Ihnen fehlt.</h1>
-        <p class="sub">Websites und individuelle Software, zugeschnitten auf Ihre Abläufe und Ihre bestehenden Systeme. Fester Preis, festes Datum.</p>
+        <div class="byline">
+          <span class="byline-photo"><img src="assets/felix.jpg" alt="" decoding="async"></span>
+          <span class="byline-text">
+            <span class="kicker">Neidhardt Consulting</span>
+            <span class="byline-name">Felix Neidhardt, Gründer</span>
+          </span>
+        </div>
+        <h1>Websites, die man ernst nimmt.</h1>
+        <p class="sub">Wir entwerfen und entwickeln Websites für Unternehmen jeder Branche, zugeschnitten auf Ihr Angebot und Ihre Kunden. Fester Preis, festes Datum.</p>
         <div class="cta-row">
           <a class="btn" href="#termin">Erstgespräch sichern</a>
           <a class="btn btn-ghost" href="#leistungen">Was wir machen</a>
@@ -578,7 +615,7 @@ html.rm .cue{display:none}
       <div class="hero-inner">
         <div class="band" data-range="0,0.17" data-entrance="scatter" data-seed="11" data-first="1">
           <p class="kicker">Neidhardt Consulting</p>
-          <p class="band-line" data-split="char">Software, die es von der Stange nicht gibt.</p>
+          <p class="band-line" data-split="char">Der erste Eindruck entsteht online.</p>
         </div>
 
         <div class="band" data-range="0.20,0.37" data-entrance="grid" data-seed="23" data-spread="0.46">
@@ -586,7 +623,7 @@ html.rm .cue{display:none}
         </div>
 
         <div class="band" data-range="0.40,0.57" data-entrance="punch" data-seed="37">
-          <p class="band-line" data-split="word" data-em="Sie">Ein Ablauf, der ohne Sie funktioniert.</p>
+          <p class="band-line" data-split="word" data-em="jedem">Klar auf jedem Bildschirm.</p>
         </div>
 
         <div class="band" data-range="0.60,0.77" data-entrance="blur" data-seed="41">
@@ -598,12 +635,20 @@ html.rm .cue{display:none}
 
         <div class="band settle" data-range="0.80,1" data-entrance="rise" data-seed="59" data-last="1">
           <p class="kicker">Neidhardt Consulting</p>
-          <p class="band-line" data-split="word">Wir bauen, was bei Ihnen fehlt.</p>
-          <p class="sub">Websites und individuelle Software, zugeschnitten auf Ihre Abläufe und Ihre bestehenden Systeme.</p>
+          <p class="band-line" data-split="word">Websites, die man ernst nimmt.</p>
+          <p class="sub">Wir entwerfen und entwickeln Websites für Unternehmen jeder Branche, zugeschnitten auf Ihr Angebot und Ihre Kunden.</p>
           <div class="cta-row">
             <a class="btn" href="#termin" tabindex="-1">Erstgespräch sichern</a>
             <a class="btn btn-ghost" href="#leistungen" tabindex="-1">Was wir machen</a>
           </div>
+        </div>
+
+        <!-- the portrait arrives with the last band, driven by the same scroll -->
+        <div class="band band-photo" data-range="0.80,1" data-entrance="photo" data-last="1">
+          <div class="hero-photo">
+            <img src="assets/felix.jpg" alt="" decoding="async">
+          </div>
+          <p class="hero-photo-cap">Felix Neidhardt, Gründer</p>
         </div>
       </div>
     </div>
@@ -638,7 +683,7 @@ html.rm .cue{display:none}
         <div class="face-body">
           <h2 class="rv">Wer dahinter steht.</h2>
           <div class="stag" style="margin-top:26px">
-            <p class="big">Wir entwickeln Websites und individuelle Software für Unternehmen, deren Arbeit überzeugt und deren digitaler Auftritt das bislang nicht abbildet.</p>
+            <p class="big">Wir entwerfen und entwickeln Websites für Unternehmen, deren Arbeit überzeugt und deren Auftritt im Netz das bislang nicht abbildet.</p>
             <p>Sie sprechen mit den Menschen, die auch umsetzen. Keine Zwischenebene, keine Weitergabe an Dritte. Trägt ein Vorhaben technisch oder wirtschaftlich nicht, erfahren Sie das vor dem Angebot und nicht danach.</p>
           </div>
           <p class="sig rv"><i></i>Neidhardt Consulting</p>
@@ -653,25 +698,24 @@ html.rm .cue{display:none}
       <div class="sec-head">
         <h2 class="rv">Was wir bauen.</h2>
       </div>
-      <p class="lede rv">Der Schwerpunkt liegt auf Websites. Welcher Umfang für Sie sinnvoll ist, klären wir vor dem Angebot und nicht danach.</p>
+      <p class="lede rv">Wir konzentrieren uns auf Websites. Welcher Umfang für Sie sinnvoll ist, klären wir vor dem Angebot und nicht danach.</p>
       <div class="fields stag">
         <article class="card lead">
           <span class="glowline" aria-hidden="true"></span>
           <span class="num">01</span>
-          <h3>Websites</h3>
+          <h3>Ihre Website</h3>
           <p>Schnell, klar strukturiert, auf jedem Gerät verlässlich. Entwickelt mit einem Ziel: dass aus Besuchern Anfragen werden.</p>
           <ul>
             <li>Texte in der Sprache Ihrer Kunden, nicht in Branchenjargon</li>
             <li>Für Suchmaschinen und KI-Antworten strukturiert aufgebaut</li>
-            <li>Auf Wunsch laufende Betreuung nach dem Start</li>
           </ul>
         </article>
         <article class="card">
           <span class="glowline" aria-hidden="true"></span>
           <span class="num">02</span>
-          <h3>Individuelle Software</h3>
-          <p>Nicht jedes Problem löst eine Website. Manches lässt sich besser als eigene Anwendung oder als automatisierter Ablauf lösen, zugeschnitten auf Ihr Unternehmen.</p>
-          <p>Ob das in Ihrem Fall sinnvoll und machbar ist, klären wir im Erstgespräch. Was wir nicht umsetzen können, sagen wir Ihnen.</p>
+          <h3>Betreuung nach dem Start</h3>
+          <p>Eine Website ist mit dem Start nicht fertig. Inhalte ändern sich, Technik veraltet, Suchmaschinen bewerten neu.</p>
+          <p>Auf Wunsch übernehmen wir die laufende Pflege. Umfang und Konditionen halten wir schriftlich fest.</p>
         </article>
       </div>
     </div>
@@ -706,7 +750,7 @@ html.rm .cue{display:none}
           <i class="n" aria-hidden="true"></i>
           <span class="idx">Schritt 04</span>
           <h3>Start und Betreuung</h3>
-          <p>Der Betrieb startet, und die Zusammenarbeit endet dort nicht. Pflege und technische Betreuung übernehmen wir auf Wunsch.</p>
+          <p>Die Website geht online, und die Zusammenarbeit endet dort nicht. Pflege und technische Betreuung übernehmen wir auf Wunsch.</p>
         </article>
       </div>
     </div>
@@ -753,7 +797,7 @@ html.rm .cue{display:none}
         </div>
         <div class="qa">
           <button type="button" aria-expanded="false">Was kostet das bei Ihnen?<span class="plus" aria-hidden="true"></span></button>
-          <div class="body"><p>Das richtet sich nach dem Umfang, und der ist bei einem einzelnen Webauftritt ein anderer als bei einem System, das mehrere Abläufe in Ihrem Unternehmen verbindet. Nach dem Erstgespräch erhalten Sie ein schriftliches Angebot mit Leistungsumfang und Preis. Passt Ihr Vorhaben preislich nicht zu dem, was wir leisten, erfahren Sie das im Gespräch und nicht erst im Angebot.</p></div>
+          <div class="body"><p>Das richtet sich nach dem Umfang, und der ist bei einer Website mit wenigen Seiten ein anderer als bei einem Auftritt mit vielen Unterseiten und Funktionen. Nach dem Erstgespräch erhalten Sie ein schriftliches Angebot mit Leistungsumfang und Preis. Passt Ihr Vorhaben preislich nicht zu dem, was wir leisten, erfahren Sie das im Gespräch und nicht erst im Angebot.</p></div>
         </div>
         <div class="qa">
           <button type="button" aria-expanded="false">Wie lange dauert so ein Projekt?<span class="plus" aria-hidden="true"></span></button>
@@ -838,34 +882,84 @@ var stage = document.getElementById('stage');
 var dpr = 1, W = 0, H = 0;
 
 var NF = 14, GAP = 2.35, PTS = 16, HW = 1.66, HH = 0.99, FAR = 27, FOV = 2.0;
+
+/* Website layouts in page units: u runs left to right, v top to bottom, 0..1.
+   L text line, R block, X image (block with diagonals), B button in the
+   accent colour, G ghost button, D browser dot. Every frame is a page that
+   assembles itself: chrome first, then its own layout. */
+var CHROME = [
+  ['L',0,.11,1,.11], ['D',.035,.055], ['D',.06,.055], ['D',.085,.055],
+  ['L',.06,.19,.17,.19], ['L',.60,.19,.66,.19], ['L',.69,.19,.75,.19], ['L',.78,.19,.84,.19],
+  ['B',.88,.165,.95,.215]
+];
+var LAYOUTS = [
+  [ ['L',.06,.34,.46,.34], ['L',.06,.41,.40,.41], ['L',.06,.50,.42,.50], ['L',.06,.555,.35,.555],
+    ['B',.06,.62,.19,.69], ['X',.54,.30,.94,.72],
+    ['R',.06,.79,.34,.93], ['R',.36,.79,.64,.93], ['R',.66,.79,.94,.93] ],
+  [ ['L',.26,.32,.74,.32], ['L',.33,.39,.67,.39], ['L',.30,.47,.70,.47],
+    ['B',.37,.54,.49,.61], ['G',.51,.54,.63,.61], ['X',.06,.69,.94,.93] ],
+  [ ['X',.06,.28,.42,.64], ['L',.48,.31,.92,.31], ['L',.48,.37,.88,.37], ['L',.48,.43,.93,.43],
+    ['L',.48,.49,.84,.49], ['L',.48,.55,.90,.55], ['B',.48,.61,.60,.67],
+    ['R',.06,.74,.27,.93], ['R',.29,.74,.50,.93], ['R',.52,.74,.73,.93], ['R',.75,.74,.94,.93] ]
+];
+
 var scene = buildScene();
 
 function buildScene(){
   var r = rng(20261215), frames = [], i, j;
   for(i=0;i<NF;i++){
     var z = i*GAP;
-    var order = clamp((i-(NF-5))/4, 0, 1);      // the last frames resolve clean
+    var order = clamp((i-(NF-5))/4, 0, 1);      // the last pages resolve clean
     var amp = 1-order;
     var ocx = Math.sin(z*0.21+0.6)*1.08*amp;
     var ocy = Math.cos(z*0.165)*0.54*amp;
     var rot = Math.sin(z*0.14+1.1)*0.14*amp;
     var co = Math.cos(rot), si = Math.sin(rot);
-    var pts = [];
+    var pts = [], segs = [], quads = [];
+
+    var addPt = function(x, y, th, kind){
+      var rx = x*co - y*si + ocx, ry = x*si + y*co + ocy;
+      pts.push({
+        x:rx, y:ry, z:z,
+        ox:rx+(r()*2-1)*5.6, oy:ry+(r()*2-1)*3.7, oz:z+(r()*2-1)*3.1,
+        th:th, kind:kind, k:0, fade:0,
+        px:0, py:0, ps:0, vis:false
+      });
+      return pts.length-1;
+    };
+    var U = function(u){ return -HW + 2*HW*u; };
+    var V = function(v){ return -HH + 2*HH*v; };
+
+    // the page edge, a ring of points as before
+    var ring = [];
     for(j=0;j<PTS;j++){
       var q = (j/PTS)*4, x, y;
       if(q<1){ x=-HW+2*HW*q; y=-HH; }
       else if(q<2){ x=HW; y=-HH+2*HH*(q-1); }
       else if(q<3){ x=HW-2*HW*(q-2); y=HH; }
       else { x=-HW; y=HH-2*HH*(q-3); }
-      var rx = x*co - y*si + ocx, ry = x*si + y*co + ocy;
-      pts.push({
-        x:rx, y:ry, z:z,
-        ox:rx+(r()*2-1)*5.6, oy:ry+(r()*2-1)*3.7, oz:z+(r()*2-1)*3.1,
-        th:r()*0.5,
-        px:0, py:0, ps:0, vis:false
-      });
+      ring.push(addPt(x, y, r()*0.5, (j % 8 === 0) ? 'hot' : 'edge'));
     }
-    frames.push({ z:z, pts:pts });
+    for(j=0;j<PTS;j++) segs.push([ring[j], ring[(j+1)%PTS], 0]);
+
+    // chrome and layout. All corners of one element share a threshold, so an
+    // element appears whole instead of line by line.
+    var els = CHROME.concat(LAYOUTS[i % LAYOUTS.length]);
+    for(j=0;j<els.length;j++){
+      var e = els[j], t = e[0], th = 0.10 + r()*0.44;
+      if(t === 'D'){ addPt(U(e[1]), V(e[2]), th, 'dot'); continue; }
+      if(t === 'L'){
+        segs.push([addPt(U(e[1]), V(e[2]), th, 'in'), addPt(U(e[3]), V(e[4]), th, 'in'), 0]);
+        continue;
+      }
+      var p0 = addPt(U(e[1]), V(e[2]), th, 'in'), p1 = addPt(U(e[3]), V(e[2]), th, 'in'),
+          p2 = addPt(U(e[3]), V(e[4]), th, 'in'), p3 = addPt(U(e[1]), V(e[4]), th, 'in');
+      var col = (t === 'B') ? 1 : 0;
+      segs.push([p0,p1,col],[p1,p2,col],[p2,p3,col],[p3,p0,col]);
+      if(t === 'X') segs.push([p0,p2,2],[p1,p3,2]);
+      if(t === 'B') quads.push([p0,p1,p2,p3]);
+    }
+    frames.push({ z:z, pts:pts, segs:segs, quads:quads });
   }
   var dust = [];
   for(i=0;i<170;i++){
@@ -930,11 +1024,11 @@ function draw(p, t){
   }
   ctx.globalAlpha = 1;
 
-  /* --- project structure points --- */
+  /* --- project page points --- */
   var fr, pt, k;
   for(i=0;i<scene.frames.length;i++){
     fr = scene.frames[i];
-    for(j=0;j<PTS;j++){
+    for(j=0;j<fr.pts.length;j++){
       pt = fr.pts[j];
       k = clamp((pA - pt.th)/0.45, 0, 1);
       k = k*k*(3-2*k);
@@ -954,57 +1048,82 @@ function draw(p, t){
   }
 
   /* --- lines, bucketed by alpha so we stroke few paths --- */
-  var BUCKETS = 9, buckets = [], b;
-  for(b=0;b<BUCKETS;b++) buckets.push([]);
+  var BUCKETS = 9, buckets = [], hot = [], b;
+  for(b=0;b<BUCKETS;b++){ buckets.push([]); hot.push([]); }
   var boost = 1 + lp*0.95;
 
-  function addLine(a1, a2){
+  function addLine(a1, a2, col){
     if(!a1.vis || !a2.vis) return;
     var kk = Math.min(a1.k, a2.k);
     if(kk <= 0.56) return;
     var lk = clamp((kk-0.56)/0.44, 0, 1);
     var al = lk * Math.min(a1.fade, a2.fade) * 0.63 * boost;
+    if(col === 2) al *= 0.42;                     // image diagonals stay quiet
     if(al < 0.012) return;
     if(al > 0.92) al = 0.92;
     var bi = Math.min(BUCKETS-1, Math.floor(al*BUCKETS));
-    buckets[bi].push(a1.px, a1.py, a2.px, a2.py);
+    (col === 1 ? hot : buckets)[bi].push(a1.px, a1.py, a2.px, a2.py);
   }
 
+  var sg;
   for(i=0;i<scene.frames.length;i++){
     fr = scene.frames[i];
-    for(j=0;j<PTS;j++) addLine(fr.pts[j], fr.pts[(j+1)%PTS]);
-    if(i+1 < scene.frames.length){
-      var nx = scene.frames[i+1];
-      for(j=0;j<PTS;j+=2) addLine(fr.pts[j], nx.pts[j]);
+    for(j=0;j<fr.segs.length;j++){
+      sg = fr.segs[j];
+      addLine(fr.pts[sg[0]], fr.pts[sg[1]], sg[2]);
     }
   }
+
+  /* buttons: a faint accent fill, so each page reads as a page */
+  for(i=0;i<scene.frames.length;i++){
+    fr = scene.frames[i];
+    for(j=0;j<fr.quads.length;j++){
+      var qd = fr.quads[j], q0 = fr.pts[qd[0]], q1 = fr.pts[qd[1]], q2 = fr.pts[qd[2]], q3 = fr.pts[qd[3]];
+      if(!q0.vis || !q1.vis || !q2.vis || !q3.vis || q0.k <= 0.56) continue;
+      ctx.globalAlpha = clamp((q0.k-0.56)/0.44,0,1) * q0.fade * 0.22 * boost;
+      ctx.fillStyle = '#FF5A3C';
+      ctx.beginPath();
+      ctx.moveTo(q0.px,q0.py); ctx.lineTo(q1.px,q1.py); ctx.lineTo(q2.px,q2.py); ctx.lineTo(q3.px,q3.py);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
 
   ctx.lineWidth = 1;
   ctx.lineCap = 'butt';
-  for(b=0;b<BUCKETS;b++){
-    var arr = buckets[b];
-    if(!arr.length) continue;
-    ctx.strokeStyle = 'rgba(196,219,240,'+(((b+0.6)/BUCKETS)*0.92).toFixed(3)+')';
-    ctx.beginPath();
-    for(i=0;i<arr.length;i+=4){
-      ctx.moveTo(arr[i], arr[i+1]);
-      ctx.lineTo(arr[i+2], arr[i+3]);
+  function strokeSet(set, rgb){
+    for(var bb=0;bb<BUCKETS;bb++){
+      var arr = set[bb];
+      if(!arr.length) continue;
+      ctx.strokeStyle = 'rgba('+rgb+','+(((bb+0.6)/BUCKETS)*0.92).toFixed(3)+')';
+      ctx.beginPath();
+      for(var ii=0;ii<arr.length;ii+=4){
+        ctx.moveTo(arr[ii], arr[ii+1]);
+        ctx.lineTo(arr[ii+2], arr[ii+3]);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
   }
+  strokeSet(buckets, '196,219,240');
+  strokeSet(hot, '255,90,60');
 
-  /* --- nodes --- */
+  /* --- nodes: bright on the page edge, small and fading inside --- */
   for(i=0;i<scene.frames.length;i++){
     fr = scene.frames[i];
-    for(j=0;j<PTS;j++){
+    for(j=0;j<fr.pts.length;j++){
       pt = fr.pts[j];
       if(!pt.vis) continue;
-      a = pt.fade * (0.30 + pt.k*0.78);
+      var inner = pt.kind === 'in';
+      a = pt.fade * (0.30 + pt.k*0.78) * (inner ? (0.62 - pt.k*0.40) : 1);
       if(a < 0.02) continue;
-      var sz = clamp(1.1 + pt.ps*1.9, 1, 4.6);
+      var sz = clamp(1.1 + pt.ps*1.9, 1, 4.6) * (inner ? 0.62 : 1);
       ctx.globalAlpha = Math.min(0.95, a);
-      ctx.fillStyle = (j % 8 === 0) ? '#FF5A3C' : '#DCE9F6';
-      ctx.fillRect(pt.px - sz/2, pt.py - sz/2, sz, sz);
+      ctx.fillStyle = (pt.kind === 'hot') ? '#FF5A3C' : '#DCE9F6';
+      if(pt.kind === 'dot'){
+        ctx.beginPath(); ctx.arc(pt.px, pt.py, Math.max(1, sz*0.62), 0, 6.2832); ctx.fill();
+      } else {
+        ctx.fillRect(pt.px - sz/2, pt.py - sz/2, sz, sz);
+      }
     }
   }
   ctx.globalAlpha = 1;

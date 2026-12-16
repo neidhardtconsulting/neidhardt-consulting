@@ -80,42 +80,56 @@ Foto ein und der Platzhalter verschwindet. Fehlt sie, bleibt der Platzhalter.
 
 ## Offene Punkte
 
-Diese Stellen sind im Code mit `PLATZHALTER` markiert und müssen noch gefüllt werden:
-
-- Der Kalenderlink für den Button `Termin buchen` (`id="bookbtn"` in `index.html`,
-  und derselbe Link im Menü oben und im statischen Hero).
-- Die Telefonnummer, im Abschnitt `.direct` und im Impressum.
-- Impressum: Anschrift, Rechtsform, Umsatzsteuer-Angabe.
-- Datenschutz: Anschrift, Datum, und der Abschnitt zur Terminbuchung, sobald der Kalender steht.
+- Der Kalenderlink für den Button `Erstgespräch sichern` (`id="bookbtn"` in `index.html`,
+  und derselbe Link im Menü oben und im statischen Hero). Sobald der Anbieter feststeht,
+  braucht die Datenschutzerklärung einen Abschnitt dazu.
+- Die Telefonnummer: steht noch nicht auf der Seite, weder im Abschnitt `.direct` noch im
+  Impressum. Gesetzlich nicht zwingend, Entscheidung offen.
 - Die absolute URL für `og:image` und `og:url` nach dem ersten Deploy eintragen. Die Stelle ist
-  mit `<!-- DEPLOY STEP -->` markiert. Das Bild selbst liegt schon als `assets/og.jpg`.
+  mit `<!-- DEPLOY STEP -->` markiert.
 - Die eigene Domain in `canonical`, `og:url`, `robots.txt` und `sitemap.xml`, falls sie von
   `neidhardt-consulting.com` abweicht.
 
+## Der Hero
+
+Die Scroll-Reise hat fünf Bänder. Im Hintergrund fliegt die Kamera durch vierzehn
+Website-Entwürfe: Browserleiste, Navigation, Textzeilen, Bildflächen, Buttons in der
+Akzentfarbe. Jede Seite setzt sich beim Scrollen aus verstreuten Punkten zusammen, Element
+für Element. Die Vorlagen stehen in `CHROME` und `LAYOUTS` in `index.html`.
+
+Mit dem letzten Band kommt das Portrait rechts dazu, gesteuert vom selben Scrollwert wie der
+Text. Auf Handys und bei "Bewegung reduzieren" gibt es keine Scroll-Reise; dort steht das
+Portrait klein neben dem Firmennamen über der Überschrift.
+
 ## Die Vorschaukarte
 
-`assets/og.jpg` wird nicht von Hand gezeichnet, sondern aus der laufenden Szene erzeugt: die
-Seite malt den Hero in einen zweiten Canvas, legt Schrift darüber und schickt das Ergebnis an
-den Vorschau-Server, der es als Datei ablegt. Dafür gibt es im Entwicklungsserver die Route
-`POST /__save`. Wenn sich der Hero ändert, sollte die Karte neu erzeugt werden.
+`assets/og.jpg` (2400 × 1260) ist das Bild, das bei geteilten Links erscheint. Es wird aus der
+laufenden Szene erzeugt: die Seite malt den Schlusszustand des Heros in einen zweiten Canvas,
+legt Schrift und Portrait darüber und schickt das Ergebnis an einen kleinen lokalen Server,
+der es ablegt:
+
+    python3 werkzeuge/speicher-server.py
+
+Er liefert den Projektordner auf `http://127.0.0.1:8779/` aus und nimmt `POST /__save?name=og.jpg`
+an, nur Bilddateien, nur nach `assets/`. Wenn sich der Hero ändert, sollte die Karte neu
+erzeugt werden.
 
 ## Geprüft
 
-Stand der letzten Messung:
+Stand 16. Dezember 2026, nach der Umstellung auf reine Websites:
 
-- Textsperre: null Gedankenstriche, null Floskelwörter, kein "nicht nur X, sondern Y".
-- Flick-Test: bei Schritten von 120 Pixeln steht jedes der fünf Bänder 7 bis 11 Schritte lang
-  voll sichtbar da. Bei hastigen Sprüngen von 360 Pixeln wird keines übersprungen.
-- Lesbarkeit, schlechtester Bildpunkt unter jedem Text: am Rechner 11,1 bis 15,2 zu 1,
-  auf dem Handy 5,8 bis 9,0 zu 1. Die Grenze liegt bei 3,5 zu 1, für Kleintext bei 4,5.
-- Kein seitlicher Überlauf bei 375 und 1440 Pixeln Breite, auch nicht beim Durchscrollen.
-- Keine toten Sprungmarken.
-- Alle 34 Einblendungen laufen, keine Staffel-Verzögerung bleibt hängen.
-- Keine Fehler in der Browser-Konsole außer dem 404 für das noch fehlende `assets/felix.jpg`.
-  Den fängt die Seite ab, der Platzhalter bleibt stehen.
+- Textsperre: null Gedankenstriche, kein Hinweis mehr auf Software, Apps oder Automatisierung.
+- Lesbarkeit, schlechtester Bildpunkt unter jeder Hero-Zeile bei 1440 × 900: 13,4 bis 15,0 zu 1
+  für die ersten drei Bänder, 4,9 zu 1 für die Schlusszeile (große Schrift, Grenze 3 zu 1).
+- Foto und Text überlappen nicht: bei 1024 × 700 bleiben 90 Pixel Abstand.
+- Kein seitlicher Überlauf bei 375 und 1440 Pixeln Breite.
+- Keine Fehler in der Browser-Konsole.
 
-Nicht geprüft: das Umschalten auf "Bewegung reduzieren" im laufenden Betrieb. Der Browser hier
-kann diese Einstellung nicht simulieren.
+Nicht neu gemessen: der Flick-Test. Die Bandgrenzen sind unverändert, der letzte Lauf ergab bei
+120-Pixel-Schritten 6 bis 8 Schritte pro Band und bei 360 Pixeln kein übersprungenes Band. Der
+Browser hier lief beim Nachmessen gedrosselt und hätte keine brauchbaren Zahlen geliefert.
+Ebenfalls nicht geprüft: das Umschalten auf "Bewegung reduzieren" im laufenden Betrieb und ein
+echtes Handy.
 
 ## Messen im Browser
 
