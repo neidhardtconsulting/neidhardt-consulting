@@ -135,6 +135,9 @@ button{font:inherit;color:inherit;background:none;border:0}
   border-bottom:1px solid transparent;
 }
 .nav.solid{background:rgba(9,18,26,.82);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+/* over the moving scene a blurred bar would be re-blurred every frame */
+html.in-hero .nav.solid{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(9,18,26,.9)}
+html.in-hero.scrub .grain{display:none}
 .mark{display:flex;align-items:baseline;gap:10px;text-decoration:none;letter-spacing:-.02em}
 .mark b{font-family:var(--f-display);font-weight:800;font-size:1.02rem}
 .mark span{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-secondary)}
@@ -182,6 +185,13 @@ html.scrub .hero{height:760vh}
   display:flex;align-items:stretch;
 }
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;transform:translateZ(0)}
+/* the light at the end of the corridor: its own layer, so the GPU only
+   scales and fades it instead of the canvas repainting a full-screen gradient */
+.glow{
+  position:absolute;left:50%;top:45.5%;width:140vmin;height:140vmin;margin:-70vmin 0 0 -70vmin;
+  pointer-events:none;opacity:.5;will-change:transform,opacity;
+  background:radial-gradient(circle closest-side,rgba(150,198,240,.40) 0%,rgba(70,118,170,.16) 40%,rgba(70,118,170,0) 100%);
+}
 
 /* global base scrim: never a raw frame behind type */
 .scrim{
@@ -257,7 +267,7 @@ html.scrub .static-layer{display:none}
 
 /* --- split-text engine --- */
 .w{display:inline-block;white-space:pre}
-.c{display:inline-block;will-change:transform,opacity}
+.c{display:inline-block}
 
 /* (a) scatter */
 [data-entrance="scatter"] .c{
@@ -572,6 +582,7 @@ html.rm .cue{display:none}
 <!-- ======================= HERO ======================= -->
 <header class="hero" id="top">
   <div class="stage" id="stage">
+    <div class="glow" id="glow" aria-hidden="true"></div>
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
 
@@ -855,6 +866,7 @@ var cv = document.getElementById('scene');
 var ctx = cv.getContext('2d', { alpha: true });
 var stage = document.getElementById('stage');
 var dpr = 1, W = 0, H = 0;
+var glowEl = document.getElementById('glow'), glowS = '', glowO = '';
 
 /* The scene: a flight through website layouts. The camera is pulled down a
    curving corridor of pages; far pages are still scattered points, pages that
@@ -914,6 +926,31 @@ function travel(p){                               // 0..1 along the corridor
 }
 function pathX(z){ var o = clamp((z/GAP-(NF-5))/4, 0, 1); return Math.sin(z*0.21+0.6)*1.15*(1-o); }
 function pathY(z){ var o = clamp((z/GAP-(NF-5))/4, 0, 1); return Math.cos(z*0.165)*0.58*(1-o); }
+
+/* Reusable buffers. Building fresh arrays and colour strings every frame
+   makes the browser stop now and then to clear memory, which shows as a
+   stutter; these are allocated once and only refilled. */
+function Buf(n){ this.a = new Float32Array(n); this.n = 0; }
+Buf.prototype.grow = function(){ var g = new Float32Array(this.a.length*2); g.set(this.a); this.a = g; };
+Buf.prototype.p4 = function(x1, y1, x2, y2){
+  if(this.n + 4 > this.a.length) this.grow();
+  var a = this.a, i = this.n; a[i]=x1; a[i+1]=y1; a[i+2]=x2; a[i+3]=y2; this.n = i+4;
+};
+Buf.prototype.p3 = function(x, y, z){
+  if(this.n + 3 > this.a.length) this.grow();
+  var a = this.a, i = this.n; a[i]=x; a[i+1]=y; a[i+2]=z; this.n = i+3;
+};
+function bufs(k, n){ var r = []; for(var i=0;i<k;i++) r.push(new Buf(n)); return r; }
+function cols(k, rgb, top){ var r = []; for(var i=0;i<k;i++) r.push('rgba('+rgb+','+(((i+0.6)/k)*top).toFixed(3)+')'); return r; }
+var LBK = 9, SBK = 6, NBK = 7;
+var LINE_B = bufs(LBK, 8192), LINE_H = bufs(LBK, 2048);
+var STRK_A = bufs(SBK, 1024), STRK_H = bufs(SBK, 256);
+var NODE_C = bufs(NBK, 6144), NODE_H = bufs(NBK, 1024);
+var C_LINE = cols(LBK, '196,219,240', 0.92), C_LINE_G = cols(LBK, '120,180,240', 0.92*0.16);
+var C_HOT = cols(LBK, '255,90,60', 0.92),    C_HOT_G = cols(LBK, '255,90,60', 0.92*0.16);
+var C_STRK_A = cols(SBK, '188,214,240', 0.9), C_STRK_H = cols(SBK, '255,110,80', 0.9);
+var C_NODE_C = cols(NBK, '220,233,246', 0.95), C_NODE_H = cols(NBK, '255,90,60', 0.95);
+function resetBufs(list){ for(var i=0;i<list.length;i++) list[i].n = 0; }
 
 var scene = buildScene();
 var intro = 1;                                    // 0..1, the pull-in on load
@@ -983,10 +1020,12 @@ function buildScene(){
 }
 
 function resize(){
-  dpr = Math.min(2, window.devicePixelRatio || 1);
   var rect = stage.getBoundingClientRect();
   W = Math.max(1, Math.round(rect.width));
   H = Math.max(1, Math.round(rect.height));
+  // a pixel budget: a retina canvas at full density costs four times the
+  // work for detail the moving lines do not need
+  dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(3.0e6/(W*H)));
   cv.width = Math.round(W*dpr);
   cv.height = Math.round(H*dpr);
   cv.style.width = W+'px';
@@ -1033,23 +1072,19 @@ function draw(p, t, vel, bandP){
     return P3;
   }
 
-  /* --- light at the end of the corridor --- */
-  var gR = Math.min(W,H)*(0.30 + lp*0.32 + spd*0.08);
-  var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, gR);
-  g.addColorStop(0, 'rgba(150,198,240,'+(0.18+lp*0.20+spd*0.06).toFixed(3)+')');
-  g.addColorStop(0.4, 'rgba(70,118,170,'+(0.08+lp*0.08).toFixed(3)+')');
-  g.addColorStop(1, 'rgba(70,118,170,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0,0,W,H);
+  /* --- light at the end of the corridor (a CSS layer, see .glow) --- */
+  var gS = ((0.30 + lp*0.32 + spd*0.08)/0.70).toFixed(3);
+  var gO = Math.min(1, (0.18 + lp*0.20 + spd*0.06)/0.40).toFixed(3);
+  if(gS !== glowS){ glowEl.style.transform = 'scale('+gS+')'; glowS = gS; }
+  if(gO !== glowO){ glowEl.style.opacity = gO; glowO = gO; }
 
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(roll); ctx.translate(-cx, -cy);
-  ctx.globalCompositeOperation = 'lighter';
 
   /* --- light streaks: short at rest, long when the scroll pulls --- */
   var i, j, d, dz, s, a, wz;
   var wrap = (NF+6)*GAP, stretch = 0.35 + spd*4.0 + rush*1.2 + (1-ie)*2.5;
-  var streakA = [], streakH = [];
+  resetBufs(STRK_A); resetBufs(STRK_H);
   for(i=0;i<scene.warp.length;i++){
     d = scene.warp[i];
     wz = d.z - camZ;
@@ -1063,18 +1098,14 @@ function draw(p, t, vel, bandP){
     var s2 = FOV/vt.z, x2 = cx + vt.x*s2*scale, y2 = cy + vt.y*s2*scale;
     if((x1 < -40 && x2 < -40) || (x1 > W+40 && x2 > W+40) || (y1 < -40 && y2 < -40) || (y1 > H+40 && y2 > H+40)) continue;
     a = (1 - wz/FAR)*clamp(wz/2.4,0,1)*(0.30 + spd*0.45 + rush*0.15 + (1-ie)*0.3);
-    (d.hot ? streakH : streakA).push(x1, y1, x2, y2, a, d.w);
+    if(a < 0.02) continue;
+    var sb = Math.min(SBK-1, Math.floor(Math.min(0.9, a)*SBK/0.9));
+    (d.hot ? STRK_H : STRK_A)[sb].p4(x1, y1, x2, y2);
   }
   ctx.lineCap = 'round';
-  function streaks(arr, rgb){
-    for(var q=0;q<arr.length;q+=6){
-      ctx.strokeStyle = 'rgba('+rgb+','+Math.min(0.9, arr[q+4]).toFixed(3)+')';
-      ctx.lineWidth = arr[q+5];
-      ctx.beginPath(); ctx.moveTo(arr[q], arr[q+1]); ctx.lineTo(arr[q+2], arr[q+3]); ctx.stroke();
-    }
-  }
-  streaks(streakA, '188,214,240');
-  streaks(streakH, '255,110,80');
+  ctx.lineWidth = 1.1;
+  strokeBufs(STRK_A, C_STRK_A, null);
+  strokeBufs(STRK_H, C_STRK_H, null);
 
   /* --- project page points. Far pages are scattered, near pages formed --- */
   var fr, pt, k;
@@ -1104,8 +1135,8 @@ function draw(p, t, vel, bandP){
   }
 
   /* --- lines, bucketed by alpha so we stroke few paths --- */
-  var BUCKETS = 9, buckets = [], hot = [], b;
-  for(b=0;b<BUCKETS;b++){ buckets.push([]); hot.push([]); }
+  var BUCKETS = LBK, b;
+  resetBufs(LINE_B); resetBufs(LINE_H);
   var boost = 1 + lp*0.8;
 
   function addLine(a1, a2, col, fl){
@@ -1118,7 +1149,7 @@ function draw(p, t, vel, bandP){
     if(al < 0.012) return;
     if(al > 0.95) al = 0.95;
     var bi = Math.min(BUCKETS-1, Math.floor(al*BUCKETS));
-    (col === 1 ? hot : buckets)[bi].push(a1.px, a1.py, a2.px, a2.py);
+    (col === 1 ? LINE_H : LINE_B)[bi].p4(a1.px, a1.py, a2.px, a2.py);
   }
 
   var sg;
@@ -1146,26 +1177,11 @@ function draw(p, t, vel, bandP){
 
   ctx.lineWidth = 1.1;
   ctx.lineCap = 'butt';
-  function strokeSet(set, rgb, glow){
-    for(var bb=0;bb<BUCKETS;bb++){
-      var arr = set[bb];
-      if(!arr.length) continue;
-      ctx.strokeStyle = 'rgba('+rgb+','+(((bb+0.6)/BUCKETS)*0.92).toFixed(3)+')';
-      ctx.shadowBlur = bb >= 4 ? 9 : 0;
-      ctx.shadowColor = glow;
-      ctx.beginPath();
-      for(var ii=0;ii<arr.length;ii+=4){
-        ctx.moveTo(arr[ii], arr[ii+1]);
-        ctx.lineTo(arr[ii+2], arr[ii+3]);
-      }
-      ctx.stroke();
-    }
-    ctx.shadowBlur = 0;
-  }
-  strokeSet(buckets, '196,219,240', 'rgba(120,180,240,.7)');
-  strokeSet(hot, '255,90,60', 'rgba(255,90,60,.8)');
+  strokeBufs(LINE_B, C_LINE, C_LINE_G);
+  strokeBufs(LINE_H, C_HOT, C_HOT_G);
 
-  /* --- nodes --- */
+  /* --- nodes, bucketed like the lines --- */
+  resetBufs(NODE_C); resetBufs(NODE_H);
   for(i=0;i<scene.frames.length;i++){
     fr = scene.frames[i];
     for(j=0;j<fr.pts.length;j++){
@@ -1174,18 +1190,14 @@ function draw(p, t, vel, bandP){
       var inner = pt.kind === 'in';
       a = pt.fade * (0.34 + pt.k*0.78) * (inner ? (0.66 - pt.k*0.40) : 1) * (1 + fr.flash*0.8);
       if(a < 0.02) continue;
-      var sz = clamp(1.1 + pt.ps*1.9, 1, 4.6) * (inner ? 0.62 : 1);
-      ctx.globalAlpha = Math.min(0.95, a);
-      ctx.fillStyle = (pt.kind === 'hot') ? '#FF5A3C' : '#DCE9F6';
-      if(pt.kind === 'dot'){
-        ctx.beginPath(); ctx.arc(pt.px, pt.py, Math.max(1, sz*0.62), 0, 6.2832); ctx.fill();
-      } else {
-        ctx.fillRect(pt.px - sz/2, pt.py - sz/2, sz, sz);
-      }
+      if(a > 0.95) a = 0.95;
+      var sz = clamp(1.1 + pt.ps*1.9, 1, 4.6) * (inner ? 0.62 : (pt.kind === 'dot' ? 0.8 : 1));
+      var nb = Math.min(NBK-1, Math.floor(a*NBK/0.95));
+      (pt.kind === 'hot' ? NODE_H : NODE_C)[nb].p3(pt.px - sz/2, pt.py - sz/2, sz);
     }
   }
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
+  fillBufs(NODE_C, C_NODE_C);
+  fillBufs(NODE_H, C_NODE_H);
   ctx.restore();
 
   /* --- the caption lane, kept clear ---
@@ -1194,6 +1206,30 @@ function draw(p, t, vel, bandP){
      laid over them. */
   laneAt(bandP === undefined ? p : bandP);
   clearLane(cx, cy, W, H);
+}
+
+function strokeBufs(list, colours, halo){
+  for(var q=0;q<list.length;q++){
+    var B = list[q], n = B.n, A = B.a;
+    if(!n) continue;
+    ctx.beginPath();
+    for(var u=0;u<n;u+=4){ ctx.moveTo(A[u], A[u+1]); ctx.lineTo(A[u+2], A[u+3]); }
+    if(halo && q >= 4){                           // soft halo, a wide faint stroke
+      ctx.lineWidth = 3.6; ctx.strokeStyle = halo[q]; ctx.stroke(); ctx.lineWidth = 1.1;
+    }
+    ctx.strokeStyle = colours[q];
+    ctx.stroke();
+  }
+}
+function fillBufs(list, colours){
+  for(var q=0;q<list.length;q++){
+    var B = list[q], n = B.n, A = B.a;
+    if(!n) continue;
+    ctx.beginPath();
+    for(var u=0;u<n;u+=3) ctx.rect(A[u], A[u+1], A[u+2], A[u+2]);
+    ctx.fillStyle = colours[q];
+    ctx.fill();
+  }
 }
 
 var LANE = { x:0.30, y:0.80, rx:0.62, ry:0.36 };
@@ -1243,22 +1279,26 @@ function laneAt(p){
   };
 }
 
+var laneSprite = null;
 function clearLane(cx, cy, W, H){
   var lx = W*LANE.x, ly = H*LANE.y, rx = W*LANE.rx, ry = H*LANE.ry;
   if(rx <= 0 || ry <= 0) return;
+  if(!laneSprite){
+    // the shade's soft falloff, drawn once into a small image and then only scaled
+    laneSprite = document.createElement('canvas');
+    laneSprite.width = laneSprite.height = 128;
+    var sx = laneSprite.getContext('2d');
+    var lg = sx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    lg.addColorStop(0,    'rgba(0,0,0,0.88)');
+    lg.addColorStop(0.52, 'rgba(0,0,0,0.78)');
+    lg.addColorStop(0.72, 'rgba(0,0,0,0.34)');
+    lg.addColorStop(1,    'rgba(0,0,0,0)');
+    sx.fillStyle = lg;
+    sx.fillRect(0, 0, 128, 128);
+  }
   ctx.save();
   ctx.globalCompositeOperation = 'destination-out';
-  ctx.translate(lx, ly);
-  ctx.scale(1, ry/rx);
-  var lg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-  lg.addColorStop(0,    'rgba(0,0,0,0.88)');
-  lg.addColorStop(0.52, 'rgba(0,0,0,0.78)');
-  lg.addColorStop(0.72, 'rgba(0,0,0,0.34)');
-  lg.addColorStop(1,    'rgba(0,0,0,0)');
-  ctx.fillStyle = lg;
-  ctx.beginPath();
-  ctx.arc(0, 0, rx, 0, 6.2832);
-  ctx.fill();
+  ctx.drawImage(laneSprite, lx - rx, ly - ry, rx*2, ry*2);
   ctx.restore();
 }
 
@@ -1625,6 +1665,7 @@ document.addEventListener('visibilitychange', function(){
 
 new IntersectionObserver(function(en){
   heroOn = en[0].isIntersecting;
+  docEl.classList.toggle('in-hero', heroOn);
   if(heroOn) kick();
   else if(rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
 }, { threshold: 0 }).observe(hero);
