@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Neidhardt Consulting | Websites für Unternehmen</title>
-<meta name="description" content="Neidhardt Consulting entwirft und entwickelt Websites für Unternehmen jeder Branche, zugeschnitten auf Ihr Angebot und Ihre Kunden. Fester Preis, festes Datum.">
+<meta name="description" content="Neidhardt Consulting aus dem Rhein-Main-Gebiet entwirft und entwickelt Websites für Unternehmen jeder Branche, zugeschnitten auf Ihr Angebot und Ihre Kunden. Fester Preis, festes Datum.">
 <meta name="theme-color" content="#0B1620">
 <meta name="author" content="Felix Neidhardt">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://neidhardt-consulting.com/">
 
-<!-- DEPLOY STEP: absolute URL nach dem ersten Vercel-Deploy hier eintragen -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Neidhardt Consulting">
@@ -25,22 +24,120 @@
 <link rel="preload" href="/assets/fonts/archivo-latin-0186fb.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 
+<!-- Strukturierte Daten. Die Fragen unten sind aus dem sichtbaren FAQ-Text kopiert:
+     wer dort etwas ändert, muss es hier mitändern (siehe README). -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "Neidhardt Consulting",
-  "description": "Entwurf und Entwicklung von Websites für Unternehmen.",
-  "url": "https://neidhardt-consulting.com/",
-  "email": "felix@neidhardt-consulting.com",
-  "areaServed": "DE",
-  "priceRange": "$$",
-  "founder": {
-    "@type": "Person",
-    "name": "Felix Neidhardt",
-    "jobTitle": "Inhaber"
-  },
-  "knowsAbout": ["Webdesign", "Webentwicklung", "Suchmaschinenoptimierung"]
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://neidhardt-consulting.com/#firma",
+      "name": "Neidhardt Consulting",
+      "description": "Entwurf und Entwicklung von Websites für Unternehmen jeder Branche.",
+      "url": "https://neidhardt-consulting.com/",
+      "email": "felix@neidhardt-consulting.com",
+      "image": "https://neidhardt-consulting.com/assets/og.jpg",
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "Hessen",
+        "addressCountry": "DE"
+      },
+      "areaServed": [
+        {
+          "@type": "Place",
+          "name": "Rhein-Main-Gebiet"
+        },
+        {
+          "@type": "Country",
+          "name": "Deutschland"
+        }
+      ],
+      "founder": {
+        "@id": "https://neidhardt-consulting.com/#felix"
+      },
+      "knowsAbout": [
+        "Webdesign",
+        "Webentwicklung",
+        "Suchmaschinenoptimierung"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://neidhardt-consulting.com/#felix",
+      "name": "Felix Neidhardt",
+      "jobTitle": "Inhaber",
+      "image": "https://neidhardt-consulting.com/assets/felix.jpg",
+      "worksFor": {
+        "@id": "https://neidhardt-consulting.com/#firma"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://neidhardt-consulting.com/#website",
+      "name": "Neidhardt Consulting",
+      "url": "https://neidhardt-consulting.com/",
+      "inLanguage": "de-DE",
+      "publisher": {
+        "@id": "https://neidhardt-consulting.com/#firma"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://neidhardt-consulting.com/#fragen",
+      "inLanguage": "de-DE",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Warum haben Sie mich angerufen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Weil wir Ihren digitalen Auftritt geprüft und konkreten Spielraum gesehen haben. Wir rufen gezielt an und arbeiten keine gekauften Adresslisten ab. Ein Hinweis von Ihnen genügt, und Sie erhalten keine weiteren Anrufe."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Was kostet das bei Ihnen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Das richtet sich nach dem Umfang, und der ist bei einer Website mit wenigen Seiten ein anderer als bei einem Auftritt mit vielen Unterseiten und Funktionen. Nach dem Erstgespräch erhalten Sie ein schriftliches Angebot mit Leistungsumfang und Preis. Passt Ihr Vorhaben preislich nicht zu dem, was wir leisten, erfahren Sie das im Gespräch und nicht erst im Angebot."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie lange dauert so ein Projekt?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Das hängt vom Umfang ab, den Zeitrahmen nennen wir im Angebot. Projekte, die sich unnötig über Monate ziehen, entstehen meist daraus, dass zu Beginn nicht festgelegt wurde, was entstehen soll. Genau das klären wir vorab."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Was muss ich selbst dafür tun?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ein Gespräch führen und anschließend vorhandene Texte und Bilder bereitstellen. Alles Weitere übernehmen wir. Fehlt geeignetes Bildmaterial, klären wir vorab, wie wir das lösen. Technische Kenntnisse sind nicht erforderlich."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wem gehört das Ergebnis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Was Ihnen gehört, welche Zugänge auf Ihren Namen laufen und was bei uns liegt, regeln wir im Angebot, bevor die Umsetzung beginnt. Wir halten das schriftlich fest, damit es später keine Überraschung gibt."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Übernehmen Sie auch die laufende Pflege?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja, und das ist der Regelfall. Eine Website ist mit dem Start nicht fertig: Inhalte ändern sich, Technik veraltet, Suchmaschinen bewerten neu. Sie melden Änderungen formlos, wir setzen sie um. Umfang und Konditionen der Betreuung halten wir schriftlich fest."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 
@@ -386,13 +483,7 @@ section[id]{scroll-margin-top:90px}
 }
 .portrait-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;opacity:0;transition:opacity .9s var(--ease)}
 .portrait-frame.has-photo img{opacity:1}
-.portrait-frame.has-photo .ph{display:none}
 .portrait-cap{margin-top:14px;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.17em;text-transform:uppercase;color:var(--text-secondary)}
-.portrait-frame .ph{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
-  font-family:var(--f-mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text-secondary);
-  background:linear-gradient(150deg,var(--panel),var(--canvas-deep));text-align:center;padding:24px;
-}
 /* registration corners, like marks on a technical drawing */
 .portrait::before,.portrait::after{
   content:"";position:absolute;width:26px;height:26px;border:1px solid var(--accent);pointer-events:none;
@@ -652,16 +743,9 @@ html.rm .cue{display:none}
       <div class="face">
         <div class="portrait rv">
           <div class="portrait-frame">
-            <!-- Sobald assets/felix.jpg existiert, erscheint das Foto von allein
-                 und der Platzhalter verschwindet. Fehlt die Datei, bleibt der
-                 Platzhalter stehen und nichts bricht. -->
             <img src="assets/felix.jpg" alt="Felix Neidhardt" decoding="async"
                  onload="var i=this;(i.decode?i.decode():Promise.resolve()).catch(function(){}).then(function(){i.closest('.portrait-frame').classList.add('has-photo')})"
                  onerror="this.remove()">
-            <div class="ph">
-              <span>Platzhalter</span>
-              <span style="letter-spacing:.04em;text-transform:none;font-size:.74rem;line-height:1.5">Hier kommt dein Foto hin<br>(assets/felix.jpg)</span>
-            </div>
           </div>
           <p class="portrait-cap">Felix Neidhardt, Gründer</p>
         </div>
@@ -671,7 +755,7 @@ html.rm .cue{display:none}
             <p class="big">Wir entwerfen und entwickeln Websites für Unternehmen, deren Arbeit überzeugt und deren Auftritt im Netz das bislang nicht abbildet.</p>
             <p>Sie sprechen mit den Menschen, die auch umsetzen. Keine Zwischenebene, keine Weitergabe an Dritte. Trägt ein Vorhaben technisch oder wirtschaftlich nicht, erfahren Sie das vor dem Angebot und nicht danach.</p>
           </div>
-          <p class="sig rv"><i></i>Neidhardt Consulting</p>
+          <p class="sig rv"><i></i>Neidhardt Consulting · Rhein-Main-Gebiet</p>
         </div>
       </div>
     </div>
@@ -822,7 +906,7 @@ html.rm .cue{display:none}
 
 <footer>
   <div class="wrap foot">
-    <span class="cr">Neidhardt Consulting, Felix Neidhardt</span>
+    <span class="cr">Neidhardt Consulting, Felix Neidhardt · Rhein-Main-Gebiet</span>
     <div class="foot-links">
       <a href="/impressum.html">Impressum</a>
       <a href="/datenschutz.html">Datenschutz</a>

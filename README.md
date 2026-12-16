@@ -21,6 +21,17 @@ robots.txt
 sitemap.xml
 ```
 
+## Suchmaschinen und KI-Antworten
+
+- Seitentitel, Beschreibung, Canonical, `robots.txt` (alle Crawler erlaubt, auch KI-Crawler) und
+  `sitemap.xml` mit Datum.
+- Strukturierte Daten im `<head>`: Firma (ProfessionalService), Person, Website und die FAQ.
+  Standort bewusst nur als Rhein-Main-Gebiet und Hessen, ohne Ort und Straße.
+- Die FAQ steht zweimal im Code: sichtbar im Abschnitt "Fragen" und als strukturierte Daten
+  im `<head>`. Wer eine Frage oder Antwort ändert, muss beide Stellen ändern.
+- Nach dem Livegang: Google Search Console und Bing Webmaster Tools, jeweils mit Sitemap;
+  ein Google-Unternehmensprofil.
+
 ## Der Hero
 
 Der erste Bildschirm sagt sofort, worum es geht: Firmenname, "Websites, die man ernst
