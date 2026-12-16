@@ -80,37 +80,43 @@ echtes Handy.
 
 ## Flüssigkeit
 
-Gemessen am 16. Dezember 2026 auf einem MacBook mit 120-Hz-Bildschirm, 1440 × 900: gleichmäßiges
-Scrollen durch den ganzen Hero, jeder Bildabstand aufgezeichnet.
+Gemessen am 16. Dezember 2026 in Google Chrome auf dem MacBook (M1 Pro, 120 Hz), 1440 × 820:
+automatisches Scrollen durch den ganzen Hero und 1400 px weiter in den Inhalt, einmal mit
+1200 px/s und einmal mit 3000 px/s. Aufgezeichnet wurde jeder Bildabstand und, über die
+Leistungsaufzeichnung von Chrome, jedes vom Compositor verworfene Bild. Werkzeug: Chrome mit
+`--enable-gpu-benchmarking`, `chrome.gpuBenchmarking.smoothScrollBy`.
 
-| Fassung | Ausgelassene Bilder | Längster Bildabstand |
-|---|---|---|
-| vorher | 246 von 539 (46 %) | 27 ms |
-| jetzt, in 4,5 s durch den Hero | 0 von 539 | 9,4 ms |
-| jetzt, in 2 s durch den Hero und weiter in den Inhalt | 0 von 478 | 10,2 ms |
+| Fassung | Verspätete Bilder (über 12,5 ms) | Längster Bildabstand | Verworfen (Compositor) |
+|---|---|---|---|
+| Stand 9370576 | 100 von 973 | 225 ms | 344 |
+| jetzt, drei Läufe | 1 bis 4 von rund 1250 | 17 ms (einmal 25 ms) | 2 bis 3 |
 
-Was das Ruckeln verursacht hat, und was stattdessen gemacht wird:
+Die verbleibenden einzelnen Bilder liegen beim allerersten Bild des Losscrollens und beim
+Eintritt in "Über uns", jeweils ein Bild von 16,7 ms statt 8,3 ms.
 
-- Leuchtkanten per Weichzeichner (`shadowBlur`) an den Linien. Jetzt ein breiter, schwacher
-  Strich unter dem scharfen.
-- Mischmodus "Aufhellen" (`lighter`) für alle Linien. Jetzt normales Zeichnen.
-- 240 einzeln gezeichnete Lichtstreifen und 1500 einzeln gesetzte Punkte. Jetzt wenige Pfade,
-  gebündelt nach Helligkeit.
-- Ein bildschirmgroßer Farbverlauf für das Licht im Gang, in jedem Bild neu berechnet. Jetzt
-  eine eigene Ebene (`.glow`), die die Grafikkarte nur skaliert und überblendet.
-- Die Abdunklung hinter dem Text als Farbverlauf in jedem Bild. Jetzt einmal vorberechnet und
-  nur noch skaliert.
-- In jedem Bild neu angelegte Listen und Farbtexte; das Aufräumen des Speichers erzeugt
-  einzelne Hänger. Jetzt feste, wiederverwendete Puffer.
-- Volle Retina-Auflösung der Zeichenfläche. Jetzt ein Budget von drei Millionen Bildpunkten.
-- Eine eigene Grafikebene für jeden Buchstaben (`will-change`). Entfernt.
-- Die weichgezeichnete Menüleiste und die Körnung im Mischmodus über der bewegten Szene. Im
-  Hero jetzt eine fast deckende Leiste ohne Weichzeichner und keine Körnung.
+Was den Grafikchip überlastet hat:
 
-Beim Nachmessen: `getImageData` auf der Zeichenfläche zwingt den Browser, die Grafikkarte
-abzuwarten, und kann die Zeichenfläche dauerhaft auf langsames Rechnen ohne Grafikkarte
-umschalten. Für Zeitmessungen deshalb eine frisch geladene Seite nehmen und nur Bildabstände
-messen.
+- Der dreifache weiche Textschatten (bis 44 px Weichzeichnung) auf jedem einzelnen Buchstaben.
+  Weil die Buchstaben beim Scrollen einfliegen, musste der Chip ihn in jedem Bild neu
+  weichzeichnen. Das war die Hauptursache. Jetzt nur noch ein scharfer 2-px-Schatten; die
+  Lesbarkeit kommt von der Abdunklung hinter dem Text (gemessen, siehe "Geprüft").
+- Die Körnung über der ganzen Seite im Mischmodus "Overlay". Entfernt.
+- Die weichgezeichnete Menüleiste. Jetzt fast deckend, ohne Weichzeichner.
+- "Klar auf jedem Bildschirm" erschien aus einer echten Unschärfe (`filter: blur`). Das kostete
+  beim Erscheinen jedes Mal ein Bild. Jetzt ein unscharfes Doppelbild aus harten, versetzten
+  Kopien, das gleich aussieht und nichts kostet.
+
+Davor bereits ersetzt: Weichzeichner und Aufhellen-Mischmodus an den Linien, Einzelstriche,
+bildschirmgroße Farbverläufe pro Bild, neue Listen pro Bild, volle Retina-Auflösung der
+Zeichenfläche, eine Grafikebene je Buchstabe.
+
+Menüsprünge ("Über uns", "Leistungen" usw.) springen ohne Fahrt durch den Hero direkt an die
+Stelle und zeigen den Abschnitt fertig, ohne Einblenden. Das Foto lädt mit der Seite und wird
+vorab entschlüsselt.
+
+Beim Nachmessen: Der Vorschaubereich in der Claude-App rechnet ohne Grafikkarte und gedrosselt;
+für Flüssigkeit taugt nur echtes Chrome. `getImageData` auf der Zeichenfläche kann sie dauerhaft
+auf langsames Rechnen umschalten, also für Zeitmessungen eine frisch geladene Seite nehmen.
 
 ## Messen im Browser
 
